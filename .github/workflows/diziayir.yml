@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Dizileri ayir
-        run: python diziayir.py --out dizi --workers 30 --min 10
+        run: python diziayir.py --out dizi --workers 30 --min 5
 
       - name: Degisiklikleri yukle
         run: |
