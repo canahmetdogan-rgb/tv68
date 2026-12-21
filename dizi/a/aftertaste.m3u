@@ -1,0 +1,21 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/e24e7a1dd922c4498cd29d624350350c.jpg" group-title="Aftertaste", Aftertaste - Sezon 1 - Bölüm 1
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/4/cdn1/Diziler/Aftertaste/1.mp4/index.m3u8?expires=1797832800&sig=NqgLRnX2D3nrahaJ4UeXyw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/e24e7a1dd922c4498cd29d624350350c.jpg" group-title="Aftertaste", Aftertaste - Sezon 1 - Bölüm 2
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/4/cdn1/Diziler/Aftertaste/2.mp4/index.m3u8?expires=1797832800&sig=NqgLRnX2D3nrahaJ4UeXyw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/e24e7a1dd922c4498cd29d624350350c.jpg" group-title="Aftertaste", Aftertaste - Sezon 1 - Bölüm 3
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/4/cdn1/yeni/AfterTaste/3.mp4/index.m3u8?expires=1797832800&sig=NqgLRnX2D3nrahaJ4UeXyw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/e24e7a1dd922c4498cd29d624350350c.jpg" group-title="Aftertaste", Aftertaste - Sezon 1 - Bölüm 4
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/2/cdn7/yeni2/Aftertaste/s1b4.mp4/index.m3u8?expires=1797832800&sig=J0L88uWNUGNSn-HM6zENxw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/e24e7a1dd922c4498cd29d624350350c.jpg" group-title="Aftertaste", Aftertaste - Sezon 1 - Bölüm 5
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/2/cdn7/yeni2/Aftertaste/s1b5.mp4/index.m3u8?expires=1797832800&sig=J0L88uWNUGNSn-HM6zENxw
