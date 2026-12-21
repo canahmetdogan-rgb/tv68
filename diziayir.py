@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-import argparse, os, re, sys, glob, unicodedata, urllib.request
+import argparse, os, re, sys, glob, unicodedata, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 VARSAYILAN_URL = "https://raw.githubusercontent.com/kimbumuratyavuz/capcanli/refs/heads/main/dizi.m3u"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
 TR = str.maketrans("çÇğĞıİöÖşŞüÜ", "cCgGiIoOsSuU")
+
+def grup_temizle(grup):
+    g = grup.strip()
+    # Sondaki sezon bilgisini at: "Dizi 1. Sezon", "Dizi S01", "Dizi - Sezon 2"
+    g = re.sub(r'[\s\-\|]+(\d+\s*\.\s*)?sezon\s*\d*\s*$', '', g, flags=re.I)
+    g = re.sub(r'[\s\-\|]+s\d{1,2}(e\d{1,3})?\s*$', '', g, flags=re.I)
+    g = re.sub(r'[\s\-\|]+\d+\s*\.\s*bolum\s*$', '', g, flags=re.I)
+    return g.strip(" -|") or grup.strip()
 
 def slug_yap(grup):
     ad = grup.strip()
@@ -13,8 +21,7 @@ def slug_yap(grup):
         ad = ad.split("|")[-1]
     ad = ad.translate(TR)
     ad = unicodedata.normalize("NFKD", ad).encode("ascii", "ignore").decode()
-    ad = ad.lower()
-    ad = re.sub(r"[^a-z0-9]", "", ad)
+    ad = re.sub(r"[^a-z0-9]", "", ad.lower())
     return ad[:80] or "grupsuz"
 
 def grup_bul(extinf):
@@ -37,7 +44,9 @@ def bloklara_ayir(metin):
             extgrp = s[8:].strip() or None
             continue
         if s.startswith("#EXTINF"):
-            grup = grup_bul(s) or extgrp or "Grupsuz"
+            grup = grup_temizle(grup_bul(s) or extgrp or "Grupsuz")
+            # group-title'ı da temizlenmiş grupla değiştir, hepsi aynı grupta görünsün
+            satir = re.sub(r'group-title="[^"]*"', f'group-title="{grup}"', satir)
             bekleyen = [satir]
             continue
         if s.startswith("#"):
@@ -50,48 +59,54 @@ def bloklara_ayir(metin):
             bekleyen = []
     return bloklar
 
-def calisiyor_mu(blok):
+def kesin_olu_mu(blok):
+    """Sadece eminsek True. Timeout/403/5xx/SSL = emin degiliz, EKLE."""
     url = blok["url"]
     if not url.startswith("http"):
-        return False
+        return True
     headers = {"User-Agent": UA, "Range": "bytes=0-2047"}
     for s in blok["satirlar"]:
         if "http-referrer=" in s:
             headers["Referer"] = s.split("http-referrer=", 1)[1].strip()
         if "http-user-agent=" in s:
             headers["User-Agent"] = s.split("http-user-agent=", 1)[1].strip()
-    for _ in range(2):
-        try:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=10) as r:
-                if r.status not in (200, 206):
-                    continue
-                data = r.read(2048)
-                if ".m3u8" in url.split("?")[0].lower():
-                    return b"#EXTM3U" in data or b"#EXT-X-" in data
-                return len(data) > 0
-        except Exception:
-            continue
-    return False
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=8) as r:
+            r.read(2048)
+            return False  # acildi, calisiyor
+    except urllib.error.HTTPError as e:
+        return e.code in (404, 410)  # sadece kesin olu
+    except Exception:
+        return False  # emin degiliz, ekle
 
 def ayir(metin, out_dir, workers, min_bolum):
     bloklar = bloklara_ayir(metin)
     print(f"Toplam {len(bloklar)} kayit, kontrol ediliyor...")
 
-    calisanlar = []
+    kalanlar = []
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        gelecek = {ex.submit(calisiyor_mu, b): b for b in bloklar}
+        gelecek = {ex.submit(kesin_olu_mu, b): b for b in bloklar}
         for i, f in enumerate(as_completed(gelecek), 1):
-            if f.result():
-                calisanlar.append(gelecek[f])
+            if not f.result():
+                kalanlar.append(gelecek[f])
             if i % 100 == 0:
-                print(f"  {i}/{len(bloklar)} kontrol, calisan: {len(calisanlar)}")
+                print(f"  {i}/{len(bloklar)} kontrol, kalan: {len(kalanlar)}")
 
     sira_map = {id(b): i for i, b in enumerate(bloklar)}
-    calisanlar.sort(key=lambda b: sira_map[id(b)])
+    kalanlar.sort(key=lambda b: sira_map[id(b)])
+
+    # Ayni URL tekrarini sil
+    gorulen, tekil = set(), []
+    for b in kalanlar:
+        if b["url"] in gorulen:
+            continue
+        gorulen.add(b["url"])
+        tekil.append(b)
+    kalanlar = tekil
 
     gruplar, sira = {}, []
-    for b in calisanlar:
+    for b in kalanlar:
         if b["grup"] not in gruplar:
             gruplar[b["grup"]] = []
             sira.append(b["grup"])
@@ -100,7 +115,7 @@ def ayir(metin, out_dir, workers, min_bolum):
     atlanan = [g for g in sira if len(gruplar[g]) < min_bolum]
     sira = [g for g in sira if len(gruplar[g]) >= min_bolum]
     for g in atlanan:
-        print(f"ATLANDI ({len(gruplar[g])} calisan bolum < {min_bolum}): {g}")
+        print(f"ATLANDI ({len(gruplar[g])} bolum < {min_bolum}): {g}")
 
     os.makedirs(out_dir, exist_ok=True)
     for eski in glob.glob(os.path.join(out_dir, "**", "*.m3u"), recursive=True):
@@ -131,7 +146,7 @@ def ayir(metin, out_dir, workers, min_bolum):
             os.rmdir(klasor)
 
     with open(os.path.join(out_dir, "_GRUPLAR.txt"), "w", encoding="utf-8") as f:
-        f.write(f"Toplam dizi: {len(ozet)} (min {min_bolum} calisan bolum)\n\n")
+        f.write(f"Toplam dizi: {len(ozet)} (min {min_bolum} bolum)\n\n")
         for grup, adet, goreceli in sorted(ozet, key=lambda x: x[2]):
             f.write(f"{adet:4d} | {goreceli} | {grup}\n")
     print(f"\nBITTI: {len(ozet)} dizi yazildi, {len(atlanan)} dizi atlandi")
@@ -142,7 +157,7 @@ def main():
     p.add_argument("--file", default=None)
     p.add_argument("--out", default="dizi")
     p.add_argument("--workers", type=int, default=30)
-    p.add_argument("--min", type=int, default=10, dest="min_bolum")
+    p.add_argument("--min", type=int, default=5, dest="min_bolum")
     a = p.parse_args()
     if a.file:
         metin = open(a.file, encoding="utf-8-sig", errors="ignore").read()
