@@ -109,7 +109,7 @@ def ayir(metin, out_dir, workers, min_bolum):
     ozet, kullanilan = [], set()
     for grup in sira:
         slug = slug_yap(grup)
-        harf = slug[0] if slug[0].isalpha() else "0-9"
+        harf = slug[0] if slug[0].isalpha() else "0-7"
         goreceli = f"{harf}/{slug}.m3u"
         n = 2
         while goreceli in kullanilan:
