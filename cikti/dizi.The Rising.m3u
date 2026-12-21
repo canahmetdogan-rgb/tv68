@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/f6ea330f60040c4bcfcabdf9d42e0ca0.jpg" group-title="The Rising", The Rising - Sezon 1 - Bölüm 1
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/10/cdn32/462977c35ab94e69e9069d509028e3aa17151160089.mp4/index.m3u8?expires=1797832800&sig=6SFhjGz5haofwdYn68Oyvw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/f6ea330f60040c4bcfcabdf9d42e0ca0.jpg" group-title="The Rising", The Rising - Sezon 1 - Bölüm 2
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/10/cdn32/151e627754c5e7d972b6a8d8e1a1095917151160038.mp4/index.m3u8?expires=1797832800&sig=6SFhjGz5haofwdYn68Oyvw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/f6ea330f60040c4bcfcabdf9d42e0ca0.jpg" group-title="The Rising", The Rising - Sezon 1 - Bölüm 3
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/10/cdn32/4f7fada3d44fe832caa9dbd99f927bf3171568390511.mp4/index.m3u8?expires=1797832800&sig=6SFhjGz5haofwdYn68Oyvw

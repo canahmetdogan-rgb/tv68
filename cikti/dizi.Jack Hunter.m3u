@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/577fdad3a6eadb65e6c35fc803fbb94d.jpg" group-title="Jack Hunter", Jack Hunter - 1.S Altyazı - Bölüm 1
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/3/cdn1280/a99d94869701333d6f9f6747f2c56345a9b3b640.mp4/index.m3u8?expires=1797832800&sig=cH6xC5HTPiCgER1UhGD59w
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/577fdad3a6eadb65e6c35fc803fbb94d.jpg" group-title="Jack Hunter", Jack Hunter - 1.S Altyazı - Bölüm 2
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/3/cdn1280/489bd07dac99515c51ab62d0dfce2797f7c56cb9.mp4/index.m3u8?expires=1797832800&sig=cH6xC5HTPiCgER1UhGD59w
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/577fdad3a6eadb65e6c35fc803fbb94d.jpg" group-title="Jack Hunter", Jack Hunter - 1.S Altyazı - Bölüm 3
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/3/cdn1280/60f4f2fce63751d44ffe4510693c7f7a03bd5f59.mp4/index.m3u8?expires=1797832800&sig=cH6xC5HTPiCgER1UhGD59w

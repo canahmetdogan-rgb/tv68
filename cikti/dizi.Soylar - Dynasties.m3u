@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/83f9c7c0863c80686897f0107c55e437.jpg" group-title="Soylar - Dynasties", Soylar - Dynasties - 1.S Altyazı - Bölüm 1
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/3/cdn1280/a72013ca778a074c0869e05457137a601c16e80d.mp4/index.m3u8?expires=1797832800&sig=cH6xC5HTPiCgER1UhGD59w
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/83f9c7c0863c80686897f0107c55e437.jpg" group-title="Soylar - Dynasties", Soylar - Dynasties - 1.S Altyazı - Bölüm 2
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/3/cdn1280/edca58a396d26a1be2c843b411206bb535f017e9.mp4/index.m3u8?expires=1797832800&sig=cH6xC5HTPiCgER1UhGD59w

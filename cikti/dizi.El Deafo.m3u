@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/9b5f8418c437d2c7fc32438d9fb904b7.jpg" group-title="El Deafo", El Deafo - Sezon 1 - Bölüm 1
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/10/cdn32/26dd4a392a61f15d06af91545081491d17138131039.mp4/index.m3u8?expires=1797832800&sig=6SFhjGz5haofwdYn68Oyvw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/9b5f8418c437d2c7fc32438d9fb904b7.jpg" group-title="El Deafo", El Deafo - Sezon 1 - Bölüm 2
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/10/cdn32/a2acba33e2315939d5fd777619b4e63117138131009.mp4/index.m3u8?expires=1797832800&sig=6SFhjGz5haofwdYn68Oyvw
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/9b5f8418c437d2c7fc32438d9fb904b7.jpg" group-title="El Deafo", El Deafo - Sezon 1 - Bölüm 3
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/10/cdn32/7932a96ee4f1203b7ef6cdacf349fa5a171381310615.mp4/index.m3u8?expires=1797832800&sig=6SFhjGz5haofwdYn68Oyvw

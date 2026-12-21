@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/b9b621824c939e98b70ebfebcce809bd.jpg" group-title="Whiskey on the Rocks", Whiskey on the Rocks - Sezon 1 - Bölüm 1
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/8/cdn801/c968bcd34c733481ef5cdae3d624b4a317376322378.mp4/index.m3u8?expires=1797832800&sig=NZ5HPcQARKiUHuW8jhKcCg
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/b9b621824c939e98b70ebfebcce809bd.jpg" group-title="Whiskey on the Rocks", Whiskey on the Rocks - Sezon 1 - Bölüm 2
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/8/cdn801/3d2df6c064e897dbc227592a718aca7f173763224312.mp4/index.m3u8?expires=1797832800&sig=NZ5HPcQARKiUHuW8jhKcCg
