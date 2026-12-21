@@ -26,16 +26,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Dizileri ayir (sadece calisanlar)
-        run: python diziayir.py --out cikti --prefix dizi --workers 30
+      - name: Dizileri ayir
+        run: python diziayir.py --out dizi --workers 30 --min 10
 
       - name: Degisiklikleri yukle
         run: |
           git config user.name "MIRTI68 Bot"
           git config user.email "actions@github.com"
-          git add -A cikti
+          git add -A dizi
           if git diff --cached --quiet; then
-            echo "Degisiklik yok, yukleme yapilmadi"
+            echo "Degisiklik yok"
           else
             git commit -m "DIZI AYIR guncelleme $(date +'%d.%m %H:%M')"
             git push
