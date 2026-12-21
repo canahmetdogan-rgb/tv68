@@ -1,0 +1,22 @@
+Toplam dizi: 20 (min 10 calisan bolum)
+
+  11 | a/aliceinborderland.m3u | Alice in Borderland
+  59 | a/alparslanbuyukselcuklu.m3u | Alparslan: Büyük Selçuklu
+  18 | a/alsancak.m3u | Al Sancak
+  14 | a/ask101.m3u | Aşk 101
+  11 | b/bloodhounds.m3u | Bloodhounds
+  15 | f/from.m3u | From
+  30 | g/galipdervis.m3u | Galip Derviş
+  26 | g/gonuldagi.m3u | Gönül Dağı
+  16 | h/hazbinhotel.m3u | Hazbin Hotel
+  44 | l/lacasadepapel.m3u | La casa de papel
+  24 | o/okiz.m3u | O Kız
+  16 | o/onepiece.m3u | ONE PIECE
+  11 | s/sexeducation.m3u | Sex Education
+  15 | s/succession.m3u | Succession
+  87 | t/teenwolf.m3u | Teen Wolf
+  12 | t/terzi.m3u | Terzi
+  15 | t/thek2.m3u | The K2
+  12 | t/thelastofus.m3u | The Last Of Us
+  11 | t/thewitcher.m3u | The Witcher
+  31 | y/yargi.m3u | Yargı
