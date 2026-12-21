@@ -1,0 +1,42 @@
+name: DIZI AYIR
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */12 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: diziayir
+  cancel-in-progress: false
+
+jobs:
+  ayir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Repo cek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dizileri ayir (sadece calisanlar)
+        run: python diziayir.py --out cikti --prefix dizi --workers 30
+
+      - name: Degisiklikleri yukle
+        run: |
+          git config user.name "MIRTI68 Bot"
+          git config user.email "actions@github.com"
+          git add -A cikti
+          if git diff --cached --quiet; then
+            echo "Degisiklik yok, yukleme yapilmadi"
+          else
+            git commit -m "DIZI AYIR guncelleme $(date +'%d.%m %H:%M')"
+            git push
+          fi
