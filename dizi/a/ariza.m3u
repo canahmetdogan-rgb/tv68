@@ -83,10 +83,18 @@ https://load.prectv63.lol/hls/6/cdn3/Diziler/Ariza/ariza20.mp4/index.m3u8?expire
 #EXTVLCOPT:http-referrer=https://twitter.com/
 #EXTVLCOPT:http-user-agent=googleusercontent
 https://load.prectv63.lol/hls/4/cdn1/Diziler/Arıza/21.mp4/index.m3u8?expires=1798243200&sig=wJrfAc2EYnmemUBrbUELTA
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/5efe64db96498009019331f794a80058.jpg" group-title="Arıza", Arıza - 1. Sezon - Bölüm 22
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/3/cdn6/series/Ariza/22.mp4/index.m3u8?expires=1798243200&sig=qbnXf-fOu5V6qs0QKATfQg
 #EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/5efe64db96498009019331f794a80058.jpg" group-title="Arıza", Arıza - 1. Sezon - Bölüm 23
 #EXTVLCOPT:http-referrer=https://twitter.com/
 #EXTVLCOPT:http-user-agent=googleusercontent
 https://load.prectv63.lol/hls/4/cdn1/yeni/Ariza/23.mp4/index.m3u8?expires=1798243200&sig=wJrfAc2EYnmemUBrbUELTA
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/5efe64db96498009019331f794a80058.jpg" group-title="Arıza", Arıza - 1. Sezon - Bölüm 24
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/4/cdn1/yeni/Ariza/24.mp4/index.m3u8?expires=1798243200&sig=wJrfAc2EYnmemUBrbUELTA
 #EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/5efe64db96498009019331f794a80058.jpg" group-title="Arıza", Arıza - 1. Sezon - Bölüm 25
 #EXTVLCOPT:http-referrer=https://twitter.com/
 #EXTVLCOPT:http-user-agent=googleusercontent

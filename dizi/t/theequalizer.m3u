@@ -119,6 +119,10 @@ https://load.prectv63.lol/hls/5/cdn8/Series/TheEqualizer/2/9.mp4/index.m3u8?expi
 #EXTVLCOPT:http-referrer=https://twitter.com/
 #EXTVLCOPT:http-user-agent=googleusercontent
 https://load.prectv63.lol/hls/5/cdn8/Series/TheEqualizer/2/10.mp4/index.m3u8?expires=1798243200&sig=YpNsvTF2YWu2ogWQqtZ2mg
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/979ce91ab2d4ffe57bc3215ddc276a13.jpg" group-title="The Equalizer", The Equalizer - 2.S Altyazı - Bölüm 11
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/4/cdn18/Dizi/TheEqualizer/S2/11.mp4/index.m3u8?expires=1798243200&sig=wJrfAc2EYnmemUBrbUELTA
 #EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/979ce91ab2d4ffe57bc3215ddc276a13.jpg" group-title="The Equalizer", The Equalizer - 2.S Altyazı - Bölüm 12
 #EXTVLCOPT:http-referrer=https://twitter.com/
 #EXTVLCOPT:http-user-agent=googleusercontent

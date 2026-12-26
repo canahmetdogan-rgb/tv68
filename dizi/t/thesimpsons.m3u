@@ -1791,6 +1791,10 @@ https://load.prectv63.lol/hls/3/cdn6/series/TheSimpsons/16/20.mp4/index.m3u8?exp
 #EXTVLCOPT:http-referrer=https://twitter.com/
 #EXTVLCOPT:http-user-agent=googleusercontent
 https://load.prectv63.lol/hls/3/cdn6/series/TheSimpsons/16/21.mp4/index.m3u8?expires=1798243200&sig=qbnXf-fOu5V6qs0QKATfQg
+#EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/0752c1c0de4e5ccee07618e188b76b7f.jpg" group-title="The Simpsons", The Simpsons - Sezon 16 - Bölüm 22
+#EXTVLCOPT:http-referrer=https://twitter.com/
+#EXTVLCOPT:http-user-agent=googleusercontent
+https://load.prectv63.lol/hls/3/cdn6/series/TheSimpsons/16/22.mp4/index.m3u8?expires=1798243200&sig=qbnXf-fOu5V6qs0QKATfQg
 #EXTINF:-1 tvg-logo="https://a.psrectv80.xyz/uploads/jpg/0752c1c0de4e5ccee07618e188b76b7f.jpg" group-title="The Simpsons", The Simpsons - Sezon 17 - Bölüm 1
 #EXTVLCOPT:http-referrer=https://twitter.com/
 #EXTVLCOPT:http-user-agent=googleusercontent
