@@ -2057,7 +2057,7 @@ Toplam dizi: 2078 (min 5 bolum)
   98 | y/youngjustice.m3u | Young Justice
    8 | y/youngmillionaires.m3u | Young Millionaires
   34 | y/youngroyals.m3u | Young Royals
- 140 | y/youngsheldon.m3u | Young Sheldon
+ 141 | y/youngsheldon.m3u | Young Sheldon
   16 | y/youngsherlock.m3u | Young Sherlock
   12 | y/youngwallander.m3u | Young Wallander
    5 | y/yourekillingme.m3u | You're Killing Me
