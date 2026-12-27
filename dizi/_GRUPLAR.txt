@@ -1,4 +1,4 @@
-Toplam dizi: 2078 (min 5 bolum)
+Toplam dizi: 2079 (min 5 bolum)
 
   30 | 0-7/10binadim.m3u | 10 Bin Adım
   16 | 0-7/112263.m3u | 11.22.63
@@ -1637,7 +1637,7 @@ Toplam dizi: 2078 (min 5 bolum)
   12 | t/thefalconandthewintersoldier.m3u | The Falcon and the Winter Soldier
   16 | t/thefallofthehouseofusher.m3u | The Fall of the House of Usher
   20 | t/thefeed.m3u | The Feed
- 316 | t/theflash.m3u | The Flash
+ 317 | t/theflash.m3u | The Flash
   16 | t/theflightattendant.m3u | The Flight Attendant
   16 | t/theflowerofevil.m3u | The Flower of Evil
    8 | t/thefourseasons.m3u | The Four Seasons
@@ -1893,6 +1893,7 @@ Toplam dizi: 2078 (min 5 bolum)
   30 | t/trinkets.m3u | Trinkets
   16 | t/triptych.m3u | Triptych
   15 | t/trolley.m3u | Trolley
+   6 | t/trom.m3u | Trom
   16 | t/truebeauty.m3u | True Beauty
   80 | t/trueblood.m3u | True Blood
   60 | t/truedetective.m3u | True Detective
