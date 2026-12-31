@@ -11,8 +11,9 @@ jobs:
         with: {channel: stable}
       - run: flutter create --platforms=android,windows,web --org com.mirti68 --project-name mirti68_player .
       - run: |
-          # bizim dosyalar create ile ezilmesin diye gitten geri al
-          git checkout -- lib pubspec.yaml android/app/src/main/AndroidManifest.xml || true
+          git checkout -- lib pubspec.yaml || true
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q INTERNET $M || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:usesCleartextTraffic="true"|' $M
           flutter pub get
       - run: flutter build apk --release --split-per-abi
       - uses: actions/upload-artifact@v4
