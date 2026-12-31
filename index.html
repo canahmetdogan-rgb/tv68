@@ -1,119 +1,146 @@
-<!DOCTYPE html>
-<html lang="tr"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mırtı TV</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MIRTI68</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{background:#070b14;color:#fff;font-family:Arial;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{height:44px;background:#0f1726;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
-.logo{font-weight:900}.top{display:flex;gap:5px;padding:6px;background:#0d1525;overflow:auto}
-.top button{border:1px solid #2a3a5a;background:#1a2a4a;color:#fff;padding:7px 13px;border-radius:15px;font-weight:800;white-space:nowrap;cursor:pointer}
-.top button.on{background:#ff3b30}.top button[data-tab=movie].on{background:#007aff}.top button[data-tab=series].on{background:#af52de}.top button[data-tab=radio].on{background:#ff9500;color:#111}.top button[data-tab=fav].on{background:#ffcc00;color:#111}
-#playerCol{height:36vh;background:#000;position:relative;flex-shrink:0}#video{width:100%;height:100%;object-fit:contain;display:none}
-#idle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000}#idle img{width:100%;height:100%;object-fit:contain}
-#load{position:absolute;bottom:8px;left:8%;right:8%;text-align:center;font-size:11px;background:rgba(0,0,0,.7);padding:4px;border-radius:8px}
-#epgBar{background:#101c33;padding:5px 8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#groups{display:flex;gap:6px;overflow:auto;padding:7px;background:#0b1320}.g{padding:8px 13px;background:#1a2a4a;border:1px solid #2a4a8a;border-radius:12px;white-space:nowrap;cursor:pointer;font-size:13px}.g.on{background:#d4b78f;color:#111;font-weight:800}
-#search{margin:6px;padding:10px;border-radius:8px;border:1px solid #22365e;background:#0a1222;color:#fff}
-#grid{flex:1;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;align-content:start}
-.item{display:flex;gap:7px;align-items:center;background:#13203a;border:1px solid #1e2e51;border-radius:9px;padding:6px;cursor:pointer;min-height:68px;position:relative}
-.item.on{border-color:#d4b78f}.logoBox{width:44px;height:44px;min-width:44px;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.logoBox img{width:100%;height:100%;object-fit:contain}.info{min-width:0}.info b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.info span{font-size:10px;color:#c8d8ff;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fav{position:absolute;right:4px;bottom:4px;border:none;background:transparent;color:#777;cursor:pointer}.fav.on{color:#ffcc33}
-@media(min-width:900px){#playerCol{height:52vh}#grid{grid-template-columns:repeat(4,1fr)}header,.top,#playerCol,#epgBar,#groups,#search,#grid{max-width:1100px;width:100%;margin-left:auto;margin-right:auto}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0b0f1a;color:#fff}
+header{background:#000;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{font-size:18px}#status{color:#fbbf24;font-size:13px}
+input{width:calc(100% - 20px);margin:10px;padding:12px;border-radius:8px;border:0;background:#ffffff1a;color:#fff;font-size:16px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:6px 10px}
+.row button{white-space:nowrap;padding:10px 16px;border:0;border-radius:8px;background:#ffffff22;color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+.row button.on{background:#dc2626}#groups button{font-size:13px;padding:8px 12px}
+#groups button.on{background:#f59e0b;color:#000}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:10px}
+.card{background:#ffffff14;border-radius:12px;padding:10px;cursor:pointer;text-align:center}
+.card:focus,.card:hover{outline:3px solid #dc2626}
+.card img{width:100%;height:80px;object-fit:contain}
+.card b{display:block;margin-top:8px;font-size:14px}.card small{color:#ffffff88;display:block}
+.epg{color:#fbbf24!important}
+#detail{display:none;padding:16px;max-width:900px;margin:auto}
+#detail img{max-width:100%;max-height:340px;display:block;margin:auto}
+video{width:100%;aspect-ratio:16/9;background:#000}
+.big{background:#dc2626;color:#fff;border:0;padding:16px 28px;font-size:22px;border-radius:8px;cursor:pointer;width:100%}
+.back{background:#333;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
+li{margin:8px 0;color:#ddd}li small{color:#999}
 </style></head><body>
-<header><div class="logo">📺 Mırtı TV</div><span id="stat" style="font-size:11px;color:#7ec8ff">Yükleniyor...</span></header>
-<div class="top">
-<button data-tab="live" class="on">📺 Canlı</button><button data-tab="movie">🎬 Film</button>
-<button data-tab="series">🎞 Dizi</button><button data-tab="radio">📻 Radyo</button><button data-tab="fav">⭐ Fav</button>
+<div id="home">
+<header><b>MIRTI68</b><span id="status">Yükleniyor...</span>
+<button class="back" onclick="load()">↻ Yenile</button></header>
+<input id="q" placeholder="Ara: kanal, film, dizi...">
+<div class="row" id="cats"></div>
+<div class="row" id="groups"></div>
+<div id="list"></div>
 </div>
-<div id="playerCol"><video id="video" controls playsinline></video>
-<div id="idle"><img src="https://raw.githubusercontent.com/ipmirti68/-ptv-/refs/heads/main/IMG-20261017-WA0045.jpg"><div id="load">Liste yükleniyor...</div></div></div>
-<div id="epgBar">EPG: <span id="epgNow">-</span></div>
-<div id="groups"></div>
-<input id="search" placeholder="Ara...">
-<div id="grid"></div>
+
+<div id="detail">
+<button class="back" onclick="closeDetail()">← Geri</button>
+<h2 id="dname"></h2>
+<video id="v" controls playsinline></video>
+<img id="dposter" style="display:none">
+<p id="dinfo">Bilgi aranıyor...</p>
+<button class="big" id="playBtn">▶ ŞİMDİ İZLE</button>
+<h3 style="color:#fbbf24">EPG / Yayın Akışı</h3>
+<ul id="depg"></ul>
+</div>
+
 <script>
-const M3U="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/refs/heads/main/68.m3u";
-const EPG="https://raw.githubusercontent.com/ipmirti68/epg/refs/heads/main/epg.xml";
-let channels=[],epg={},tab="live",group="Tümü",hls=null,cur=null;
-let favs=[];try{favs=JSON.parse(localStorage.mirti_fav||"[]")}catch(e){}
+const M3U_URL="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/refs/heads/main/68.m3u";
+let all=[],epg={},cat="CANLI",group="HEPSİ",cur=null,hls=null;
+const CATS=["CANLI","FİLM","DİZİ","RADYO","TÜMÜ"];
+const up=s=>(s||"").toUpperCase().replaceAll("İ","I").replaceAll("ı","I");
 const $=id=>document.getElementById(id);
-const norm=s=>(s||"").replace(/İ/g,"i").replace(/I/g,"i").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c");
-const clean=s=>norm(s).replace(/[^a-z0-9]/g,"");
-function typeOf(g,raw,id,title){
- const n=norm(g+" "+id+" "+title),r=norm(raw);
- if(r.includes('radio="true"')||norm(id).startsWith("radyo")||n.includes("radyo")) return n.includes("goruntulu")?"live":"radio";
- if(n.includes("sinema")&&!n.includes("film")) return "live"; // SINEMA kanallari canli
- if(n.includes("canli")&&n.includes("dizi")) return "live"; // 7/24 dizi kanali canli
- if(n.includes("dizi")||n.includes("sezon")||n.includes("bolum")||n.includes("series")) return "series";
- if(n.includes("film")||n.includes("movie")||n.includes("vod")) return "movie"; // adinda canli gecse bile film
- return "live";
-}
-function parseM3U(t){
- const lines=t.split(/\r?\n/),out=[];let x=null;
- for(const line of lines){
-  if(line.startsWith("#EXTINF")){
-   const a=k=>(line.match(new RegExp(k+'="([^"]*)"'))||[])[1]||"";
-   x={name:line.split(",").pop().trim(),group:a("group-title")||"Genel",logo:a("tvg-logo"),id:a("tvg-id"),raw:line};
-  }else if(x&&line.trim()&&!line.startsWith("#")){
-   x.url=line.trim();x.type=typeOf(x.group,x.raw,x.id,x.name);out.push(x);x=null;
-  }
- }return out;
-}
-async function loadEPG(){
+function getCat(line,g){let G=up(g);
+ // 1) Sadece radio="true" yazanlar RADYO
+ if(/radio\s*=\s*"(true|1)"/i.test(line))return"RADYO";
+ // 2) Grup adında DİZİ yazanlar DİZİ
+ if(G.includes("DIZI"))return"DİZİ";
+ // 3) Grup adında FİLM yazanlar FİLM
+ if(G.includes("FILM"))return"FİLM";
+ // 4) Kalan hepsi CANLI (SİNEMA, 7/24, RADYO grubu ama radio=true yoksa dahil)
+ return"CANLI";}
+function attr(l,k){let m=l.match(new RegExp(k+'="([^"]*)"'));return m?m[1]:""}
+async function load(){
+ $("status").textContent="Yükleniyor...";
  try{
-  const t=await(await fetch(EPG)).text(),doc=new DOMParser().parseFromString(t,"text/xml"),now=Date.now();
-  doc.querySelectorAll("programme").forEach(p=>{
-   const ch=p.getAttribute("channel"),s=Date.parse(p.getAttribute("start").replace(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2}).*/,"$1-$2-$3T$4:$5:$6"));
-   const e=Date.parse(p.getAttribute("stop").replace(/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2}).*/,"$1-$2-$3T$4:$5:$6"));
-   if(now>=s&&now<e)epg[clean(ch)]=p.querySelector("title")?.textContent||"";
-  });
- }catch(e){}
+  let r=await fetch(M3U_URL+"?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  let lines=(await r.text()).split(/\r?\n/),epgUrl="",list=[];
+  for(let i=0;i<lines.length;i++){let l=lines[i].trim();
+   if(l.startsWith("#EXTM3U"))epgUrl=attr(l,"url-tvg")||attr(l,"x-tvg-url");
+   if(l.startsWith("#EXTINF")){
+    let idx=l.lastIndexOf('",');
+    let name=idx>=0?l.substring(idx+2).trim():l.substring(l.indexOf(",")+1).trim();
+    let url="";
+    for(let j=i+1;j<lines.length&&j<i+6;j++){let u=lines[j].trim();
+     if(u.startsWith("http")){url=u;break} if(u.startsWith("#EXTINF"))break}
+    if(url){let g=attr(l,"group-title")||"GRUPSUZ";
+     list.push({name,url,group:g,logo:attr(l,"tvg-logo"),id:attr(l,"tvg-id").toLowerCase(),cat:getCat(l,g)})}
+   }}
+  all=list;group="HEPSİ";
+  let c=x=>all.filter(e=>e.cat==x).length;
+  $("status").textContent=`${all.length} içerik • CANLI ${c("CANLI")} • FİLM ${c("FİLM")} • DİZİ ${c("DİZİ")} • RADYO ${c("RADYO")}`;
+  drawCats();drawGroups();draw();
+  if(epgUrl)loadEpg(epgUrl.split(",")[0].trim());
+ }catch(e){$("status").textContent="Hata: "+e.message}
 }
-function filtered(){
- let l=tab==="fav"?channels.filter(c=>favs.includes(c.url)):channels.filter(c=>c.type===tab);
- if(group!=="Tümü")l=l.filter(c=>c.group===group);
- const q=norm($("search").value);if(q)l=l.filter(c=>norm(c.name).includes(q));
- return l;
+function parseDate(s){let m=s.trim().match(/^(\d{14})\s*([+-]\d{4})?/);if(!m)return new Date();
+ let d=m[1],dt=Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+d.slice(8,10),+d.slice(10,12),+d.slice(12,14));
+ if(m[2]){let sign=m[2][0]=="-"?-1:1;dt-=sign*((+m[2].slice(1,3))*60+(+m[2].slice(3,5)))*60000}
+ return new Date(dt)}
+async function loadEpg(url){try{
+ let r=await fetch(url);let doc=new DOMParser().parseFromString(await r.text(),"text/xml");
+ epg={};
+ doc.querySelectorAll("programme").forEach(e=>{
+  let id=(e.getAttribute("channel")||"").toLowerCase();
+  (epg[id]=epg[id]||[]).push({title:e.querySelector("title")?.textContent||"",
+   desc:e.querySelector("desc")?.textContent||"",
+   start:parseDate(e.getAttribute("start")||""),stop:parseDate(e.getAttribute("stop")||"")})});
+ draw();
+}catch(e){console.log("EPG hata",e)}}
+function nowProg(ch){let n=new Date();return (epg[ch.id]||[]).find(p=>n>p.start&&n<p.stop)}
+function drawCats(){$("cats").innerHTML=CATS.map(c=>
+ `<button class="${c==cat?'on':''}" onclick="cat='${c}';group='HEPSİ';drawCats();drawGroups();draw()">${c}</button>`).join("")}
+function drawGroups(){
+ let gs=["HEPSİ",...new Set(all.filter(e=>cat=="TÜMÜ"||e.cat==cat).map(e=>e.group))].sort((a,b)=>a=="HEPSİ"?-1:b=="HEPSİ"?1:a.localeCompare(b,"tr"));
+ $("groups").innerHTML=gs.map(g=>
+  `<button class="${g==group?'on':''}" data-g="${g.replace(/"/g,"&quot;")}" onclick="group=this.dataset.g;drawGroups();draw()">${g}</button>`).join("")}
+function draw(){
+ let q=up($("q").value);
+ let items=all.filter(e=>(cat=="TÜMÜ"||e.cat==cat)&&(group=="HEPSİ"||e.group==group)&&(!q||up(e.name).includes(q)||up(e.group).includes(q)));
+ $("list").innerHTML=items.slice(0,800).map(e=>{let p=nowProg(e);
+  return `<div class="card" tabindex="0" onclick="openDetail(${all.indexOf(e)})">
+  ${e.logo?`<img src="${e.logo}" loading="lazy" onerror="this.outerHTML='📺'">`:"📺"}
+  <b>${e.name}</b><small>${e.group}</small>
+  ${p?`<small class="epg">▶ ${p.title}</small>`:""}</div>`}).join("")
+  ||"<p>İçerik yok</p>";
+ if(items.length>800)$("list").innerHTML+=`<p>${items.length} sonuç, ilk 800 gösteriliyor. Ara veya grup seç.</p>`;
 }
-function renderGroups(){
- const base=tab==="fav"?channels.filter(c=>favs.includes(c.url)):channels.filter(c=>c.type===tab);
- const gs=["Tümü",...new Set(base.map(c=>c.group))];
- if(!gs.includes(group))group="Tümü";
- $("groups").innerHTML=gs.map(g=>`<div class="g ${g===group?"on":""}" onclick="group=this.textContent;renderGroups();render()">${g}</div>`).join("");
+async function openDetail(i){cur=all[i];
+ $("home").style.display="none";$("detail").style.display="block";window.scrollTo(0,0);
+ $("dname").textContent=cur.name;$("dposter").style.display="none";$("dinfo").textContent="Bilgi aranıyor...";
+ let list=(epg[cur.id]||[]).filter(p=>p.stop>new Date()).slice(0,30);
+ $("depg").innerHTML=list.map(p=>
+  `<li><b>${String(p.start.getHours()).padStart(2,"0")}:${String(p.start.getMinutes()).padStart(2,"0")}</b> ${p.title}<br><small>${p.desc}</small></li>`).join("")||"<li>EPG yok</li>";
+ if(cur.cat=="CANLI"||cur.cat=="RADYO"){$("dinfo").textContent=list.length?"EPG aşağıda":"EPG yok";
+  if(cur.logo){$("dposter").src=cur.logo;$("dposter").style.display="block"}return}
+ try{
+  let clean=cur.name.replace(/\(.*?\)|\[.*?\]|S\d+E\d+|\d+\.?\s*Bölüm/gi,"").trim();
+  let j=await (await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(clean))).json();
+  if(j.length){let s=j[0].show;
+   if(s.image){$("dposter").src=s.image.original;$("dposter").style.display="block"}
+   $("dinfo").textContent=`${s.name} (${s.premiered||""}) ⭐${s.rating?.average||""}\n${(s.summary||"").replace(/<[^>]*>/g,"")}`;return}
+  let w=await (await fetch("https://tr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(clean))).json();
+  if(w.thumbnail){$("dposter").src=w.thumbnail.source;$("dposter").style.display="block"}
+  $("dinfo").textContent=w.extract||"Bilgi bulunamadı";
+ }catch(e){$("dinfo").textContent="Bilgi bulunamadı"}
 }
-function render(){
- const l=filtered().slice(0,500);
- $("stat").textContent=l.length+" içerik";
- $("grid").innerHTML=l.map(c=>{
-  const i=channels.indexOf(c),e=epg[clean(c.id)]||epg[clean(c.name)]||c.group;
-  return `<div class="item ${cur===c?"on":""}" onclick="play(${i})">
-  <div class="logoBox"><img loading="lazy" src="${c.logo}" onerror="this.remove()"></div>
-  <div class="info"><b>${c.name}</b><span>${e}</span></div>
-  <button class="fav ${favs.includes(c.url)?"on":""}" onclick="event.stopPropagation();toggleFav(${i})">★</button></div>`;
- }).join("")||"<div style='padding:20px'>Boş</div>";
-}
-function toggleFav(i){const u=channels[i].url;favs=favs.includes(u)?favs.filter(x=>x!==u):[...favs,u];localStorage.mirti_fav=JSON.stringify(favs);renderGroups();render()}
-function play(i){
- cur=channels[i];const v=$("video");$("idle").style.display="none";v.style.display="block";
- $("epgNow").textContent=cur.name+" - "+(epg[clean(cur.id)]||epg[clean(cur.name)]||"");
+function closeDetail(){$("v").pause();$("detail").style.display="none";$("home").style.display="block"}
+$("playBtn").onclick=()=>{let v=$("v");window.scrollTo(0,0);
  if(hls){hls.destroy();hls=null}
- if(cur.url.includes(".m3u8")&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(cur.url);hls.attachMedia(v)}
- else v.src=cur.url;
- v.play().catch(()=>{});render();
-}
-document.querySelectorAll(".top button").forEach(b=>b.onclick=()=>{
- document.querySelectorAll(".top button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
- tab=b.dataset.tab;group="Tümü";renderGroups();render();
-});
-$("search").oninput=render;
-(async()=>{
- try{
-  channels=parseM3U(await(await fetch(M3U)).text());
-  $("load").textContent=channels.length+" kanal yüklendi, kanal seç";
-  renderGroups();render();await loadEPG();render();
- }catch(e){$("load").textContent="Liste yüklenemedi: "+e}
-})();
+ if(cur.url.includes(".m3u8")&&window.Hls&&Hls.isSupported()){
+  hls=new Hls();hls.loadSource(cur.url);hls.attachMedia(v);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play());
+ }else{v.src=cur.url;v.play().catch(e=>alert("Oynatılamadı: "+e.message))}};
+$("q").oninput=draw;
+load();
 </script></body></html>
