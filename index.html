@@ -4,40 +4,50 @@
 <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dashjs@4/dist/dash.all.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0b0f17;color:#fff;padding-bottom:92px}
-header{padding:12px;background:#111827;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-h1{font-size:20px;margin:0}input{flex:1;min-width:160px;padding:10px;border-radius:8px;border:0}
-nav,#groups{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#0f172a}
-button{padding:10px 14px;border:0;border-radius:20px;background:#1f2937;color:#fff;cursor:pointer;white-space:nowrap}
-button.on{background:#e11d48}#groups button.on{background:#f59e0b;color:#000}
-main{display:grid;grid-template-columns:1fr 380px;gap:10px;padding:10px}
-@media(max-width:800px){main{grid-template-columns:1fr}}
-video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
-.card{background:#1f2937;border-radius:10px;padding:10px;cursor:pointer;min-height:110px;text-align:center}
-.card img{width:100%;height:70px;object-fit:contain;background:#fff;border-radius:6px}
-.card b{display:block;margin-top:8px;font-size:14px}.card small{color:#9ca3af;display:block}
-.epg{color:#fbbf24!important}#status{padding:8px 12px;color:#fbbf24}#now{padding:8px 2px}
-#radioBar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:99;background:#000;border-top:2px solid #e11d48;padding:8px;align-items:center;gap:10px}
-#radioBar img{width:58px;height:58px;object-fit:cover;border-radius:8px}
-#radioBar b{flex:1}#radioBar video{width:200px;height:54px;aspect-ratio:auto}
-@media(max-width:800px){#radioBar video{width:140px}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden} /* sayfa kaymaz */
+body{font-family:Arial;background:#0b0f17;color:#fff;display:flex;flex-direction:column;height:100dvh}
+header{padding:8px 12px;background:#111827;display:flex;gap:10px;align-items:center;flex:none}
+h1{font-size:18px;margin:0;white-space:nowrap}input{flex:1;min-width:100px;padding:9px;border-radius:8px;border:0}
+nav,#groups{display:flex;gap:6px;padding:7px 10px;overflow-x:auto;overflow-y:hidden;background:#0f172a;flex:none;scrollbar-width:none}
+button{padding:8px 13px;border:0;border-radius:20px;background:#1f2937;color:#fff;cursor:pointer;white-space:nowrap}
+button.on{background:#e11d48}#groups button{font-size:13px;padding:6px 11px}
+#groups button.on{background:#f59e0b;color:#000}
+#status{padding:4px 12px;color:#fbbf24;font-size:13px;flex:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;padding:8px 10px}
+#left{min-height:0;display:flex;flex-direction:column;align-items:center}
+#v,#radioImg{width:100%;max-width:760px;max-height:calc(100dvh - 230px);aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain}
+#radioImg{display:none;object-fit:cover}
+#now{padding:7px 2px;text-align:center}
+#depg{margin:0;padding-left:18px;overflow-y:auto;min-height:0;font-size:14px;color:#d1d5db}
+#list{overflow-y:auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;align-content:start;padding-right:4px}
+.card{background:#1f2937;border-radius:10px;padding:9px;cursor:pointer;text-align:center}
+.card img{width:100%;height:58px;object-fit:contain;background:#fff;border-radius:6px}
+.card b{display:block;margin-top:7px;font-size:14px}.card small{color:#9ca3af;display:block}
+.epg{color:#fbbf24!important}.fav{float:right;background:none;padding:0}
+@media(max-width:800px){
+ main{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ #v,#radioImg{max-height:30dvh}
+ #depg{display:none}
+}
 </style></head><body>
 <header><h1>📺 Mırtı TV</h1><input id="q" placeholder="Ara..."><button onclick="load()">Yenile</button></header>
 <nav id="cats"></nav><div id="groups"></div><div id="status">Yükleniyor...</div>
 <main>
-<section><video id="v" controls playsinline poster="https://i.imgur.com/qXVln0D.jpeg"></video>
-<div id="now">🔥 ŞÖMİNE ana ekranda hazır, kartına tıkla açsın</div><ul id="depg"></ul></section>
+<section id="left">
+<video id="v" controls playsinline poster="https://i.imgur.com/qXVln0D.jpeg"></video>
+<img id="radioImg" src="https://i.imgur.com/qXVln0D.jpeg">
+<div id="now">🔥 ŞÖMİNE hazır</div><ul id="depg"></ul>
+</section>
 <section id="list"></section>
 </main>
-<div id="radioBar"><img src="https://i.imgur.com/qXVln0D.jpeg"><b id="radioName"></b>
-<video id="rv" controls playsinline></video><button onclick="stopRadio()">⏹ Durdur</button></div>
 <script>
 const M3U_URL="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/refs/heads/main/68.m3u";
 const SOMINE={name:"🔥 ŞÖMİNE",group:"ŞÖMİNE",logo:"https://i.imgur.com/qXVln0D.jpeg",id:"",tvgName:"",cat:"CANLI",
  url:"https://iptv.prosto.tv:7000/ch318/tracks-v1a1/mono.m3u8"};
-let all=[],epg={},epgByName={},cat="CANLI",group="HEPSİ",hls=null,rhls=null,mpeg=null,dash=null,cur=null;
-const CATS=["CANLI","FİLM","DİZİ","RADYO","TÜMÜ"];
+let all=[],epg={},epgByName={},cat="CANLI",group="HEPSİ",hls=null,mpeg=null,dash=null,cur=null;
+let favs=JSON.parse(localStorage.getItem("favs")||"[]");
+const CATS=["CANLI","FİLM","DİZİ","RADYO","FAVORİ"];
 const up=s=>(s||"").toUpperCase().replaceAll("İ","I").replaceAll("ı","I");
 const $=id=>document.getElementById(id);
 function getCat(line,g){let G=up(g);
@@ -85,53 +95,56 @@ async function loadEpg(url){try{
   epgByName[normName(id)]=id;
   ch.querySelectorAll("display-name").forEach(d=>epgByName[normName(d.textContent)]=id)});
  doc.querySelectorAll("programme").forEach(e=>{let id=(e.getAttribute("channel")||"").toLowerCase();
-  (epg[id]=epg[id]||[]).push({title:e.querySelector("title")?.textContent||"",desc:e.querySelector("desc")?.textContent||"",
+  (epg[id]=epg[id]||[]).push({title:e.querySelector("title")?.textContent||"",
    start:parseDate(e.getAttribute("start")||""),stop:parseDate(e.getAttribute("stop")||"")})});
  for(let k in epgByName)epgByName[k]=epg[epgByName[k]]||[];
  draw()}catch(e){}}
 function nowProg(ch){let n=new Date();return epgFor(ch).find(p=>n>p.start&&n<p.stop)}
+function setCat(c){cat=c;group="HEPSİ";
+ if(c=="RADYO"){ // canlı ekranı gider, resim gelir
+  stopMain();$("v").style.display="none";$("radioImg").style.display="block";
+  $("now").textContent="📻 Radyo seç, çalsın";$("depg").innerHTML="";
+ }else{ // radyodan çıkınca resim gider, ekran gelir, radyo durur
+  stopMain();$("radioImg").style.display="none";$("v").style.display="block";
+  $("now").textContent=c=="CANLI"?"🔥 ŞÖMİNE hazır":"Seç, oynasın";$("depg").innerHTML="";
+ }
+ drawCats();drawGroups();draw()}
 function drawCats(){$("cats").innerHTML=CATS.map(c=>
- `<button class="${c==cat?'on':''}" onclick="cat='${c}';group='HEPSİ';drawCats();drawGroups();draw()">${c}</button>`).join("")}
+ `<button class="${c==cat?'on':''}" onclick="setCat('${c}')">${c} (${c=='FAVORİ'?favs.length:all.filter(e=>e.cat==c).length})</button>`).join("")}
 function drawGroups(){
- let gs=["HEPSİ",...new Set(all.filter(e=>cat=="TÜMÜ"||e.cat==cat).map(e=>e.group))];
+ let gs=["HEPSİ",...new Set(all.filter(e=>cat=="FAVORİ"?favs.includes(e.url):e.cat==cat).map(e=>e.group))];
  $("groups").innerHTML=gs.map(g=>
  `<button class="${g==group?'on':''}" data-g="${g.replace(/"/g,"&quot;")}" onclick="group=this.dataset.g;drawGroups();draw()">${g}</button>`).join("")}
 function draw(){let q=up($("q").value);
- let items=all.filter(e=>(cat=="TÜMÜ"||e.cat==cat)&&(group=="HEPSİ"||e.group==group)&&(!q||up(e.name).includes(q)||up(e.group).includes(q)));
+ let items=all.filter(e=>(cat=="FAVORİ"?favs.includes(e.url):e.cat==cat)&&(group=="HEPSİ"||e.group==group)&&(!q||up(e.name).includes(q)||up(e.group).includes(q)));
  $("list").innerHTML=items.slice(0,800).map(e=>{let p=nowProg(e);
   return `<div class="card" onclick="play(${all.indexOf(e)})">
+  <button class="fav" onclick="event.stopPropagation();toggleFav(${all.indexOf(e)})">${favs.includes(e.url)?"⭐":"☆"}</button>
   ${e.logo?`<img src="${e.logo}" loading="lazy" onerror="this.style.display='none'">`:"📺"}
   <b>${e.name}</b><small>${e.group}</small>${p?`<small class="epg">▶ ${p.title}</small>`:""}</div>`}).join("")||"İçerik yok"}
+function toggleFav(i){let u=all[i].url;favs=favs.includes(u)?favs.filter(x=>x!=u):[...favs,u];
+ localStorage.setItem("favs",JSON.stringify(favs));drawCats();draw()}
 function stopMain(){let v=$("v");v.pause();
  if(hls){hls.destroy();hls=null}if(mpeg){try{mpeg.destroy()}catch(e){}mpeg=null}
- if(dash){try{dash.reset()}catch(e){}dash=null}}
-function playIn(v,u,isRadio){
- if(isRadio){if(rhls){rhls.destroy();rhls=null}}else stopMain();
- let low=u.toLowerCase().split("?")[0];
- let fail=m=>{if(!isRadio)$("now").textContent="⚠ Açılamadı: "+m+" | "+u};
- if(!isRadio&&low.endsWith(".mpd")&&window.dashjs){dash=dashjs.MediaPlayer().create();dash.initialize(v,u,true);return}
- if(!isRadio&&(low.endsWith(".ts")||low.endsWith(".flv"))&&window.mpegts&&mpegts.isSupported()){
-  mpeg=mpegts.createPlayer({type:low.endsWith(".flv")?"flv":"mpegts",isLive:true,url:u});
-  mpeg.attachMediaElement(v);mpeg.load();mpeg.play().catch(()=>{});return}
- if((low.includes(".m3u8")||!/\.(mp4|mkv|avi|mp3|aac|m4a|ogg|webm)$/.test(low))&&window.Hls&&Hls.isSupported()){
-  let h=new Hls();h.loadSource(u);h.attachMedia(v);
-  h.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
-  h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail("yayına ulaşılamıyor (CORS/http/link ölü)")});
-  if(isRadio)rhls=h;else hls=h;return}
- v.src=u;v.play().catch(()=>{})}
-function play(i){cur=all[i];
- if(cur.cat=="RADYO"){ // radyo altta kalsın, ana ekran/şömine bozulmasın
-  $("radioName").textContent="📻 "+cur.name;
-  $("radioBar").style.display="flex";
-  playIn($("rv"),cur.url,true);return}
- $("now").textContent=cur.name+" | "+cur.group;
+ if(dash){try{dash.reset()}catch(e){}dash=null}
+ v.removeAttribute("src");v.load()}
+function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?")[0];
+ if(cur.cat=="RADYO"){$("v").style.display="none";$("radioImg").style.display="block"}
+ else{$("radioImg").style.display="none";$("v").style.display="block"}
+ $("now").textContent=(cur.cat=="RADYO"?"📻 ":"")+cur.name+" | "+cur.group;
  let list=epgFor(cur).filter(p=>p.stop>new Date()).slice(0,20);
  $("depg").innerHTML=list.map(p=>
   `<li>${String(p.start.getHours()).padStart(2,"0")}:${String(p.start.getMinutes()).padStart(2,"0")} ${p.title}</li>`).join("");
- playIn($("v"),cur.url,false);
- window.scrollTo({top:0,behavior:"smooth"})}
-function stopRadio(){let rv=$("rv");rv.pause();
- if(rhls){rhls.destroy();rhls=null}
- rv.removeAttribute("src");rv.load();$("radioBar").style.display="none"}
+ stopMain();
+ let fail=m=>$("now").textContent="⚠ Açılamadı: "+m+" | "+u;
+ if(low.endsWith(".mpd")&&window.dashjs){dash=dashjs.MediaPlayer().create();dash.initialize(v,u,true);return}
+ if((low.endsWith(".ts")||low.endsWith(".flv"))&&window.mpegts&&mpegts.isSupported()){
+  mpeg=mpegts.createPlayer({type:low.endsWith(".flv")?"flv":"mpegts",isLive:true,url:u});
+  mpeg.attachMediaElement(v);mpeg.load();mpeg.play().catch(()=>{});return}
+ if((low.includes(".m3u8")||!/\.(mp4|mkv|avi|mp3|aac|m4a|ogg|webm)$/.test(low))&&window.Hls&&Hls.isSupported()){
+  hls=new Hls();hls.loadSource(u);hls.attachMedia(v);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
+  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail("yayına ulaşılamıyor (CORS/http/link ölü)")});return}
+ v.src=u;v.play().catch(()=>{})}
 $("q").oninput=draw;load();
 </script></body></html>
