@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>MIRTI68</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dashjs@4/dist/dash.all.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0b0f1a;color:#fff}
 header{background:#000;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -38,14 +40,13 @@ li{margin:8px 0;color:#ddd}li small{color:#999}
 <video id="v" controls playsinline></video>
 <img id="dposter" style="display:none">
 <p id="dinfo">Bilgi aranıyor...</p>
-<button class="big" id="playBtn">▶ ŞİMDİ İZLE</button>
 <h3 style="color:#fbbf24">EPG / Yayın Akışı</h3>
 <ul id="depg"></ul>
 </div>
 
 <script>
 const M3U_URL="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/refs/heads/main/68.m3u";
-let all=[],epg={},cat="CANLI",group="HEPSİ",cur=null,hls=null;
+let all=[],epg={},epgByName={},mpeg=null,dash=null,cat="CANLI",group="HEPSİ",cur=null,hls=null;
 const CATS=["CANLI","FİLM","DİZİ","RADYO","TÜMÜ"];
 const up=s=>(s||"").toUpperCase().replaceAll("İ","I").replaceAll("ı","I");
 const $=id=>document.getElementById(id);
@@ -74,7 +75,7 @@ async function load(){
     for(let j=i+1;j<lines.length&&j<i+6;j++){let u=lines[j].trim();
      if(u.startsWith("http")){url=u;break} if(u.startsWith("#EXTINF"))break}
     if(url){let g=attr(l,"group-title")||"GRUPSUZ";
-     list.push({name,url,group:g,logo:attr(l,"tvg-logo"),id:attr(l,"tvg-id").toLowerCase(),cat:getCat(l,g)})}
+     list.push({name,url,group:g,logo:attr(l,"tvg-logo"),id:attr(l,"tvg-id").toLowerCase(),tvgName:attr(l,"tvg-name"),cat:getCat(l,g)})}
    }}
   all=list;group="HEPSİ";
   let c=x=>all.filter(e=>e.cat==x).length;
@@ -87,17 +88,38 @@ function parseDate(s){let m=s.trim().match(/^(\d{14})\s*([+-]\d{4})?/);if(!m)ret
  let d=m[1],dt=Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+d.slice(8,10),+d.slice(10,12),+d.slice(12,14));
  if(m[2]){let sign=m[2][0]=="-"?-1:1;dt-=sign*((+m[2].slice(1,3))*60+(+m[2].slice(3,5)))*60000}
  return new Date(dt)}
+function normName(s){return up(s||"")
+ .replaceAll("Ğ","G").replaceAll("Ü","U").replaceAll("Ş","S").replaceAll("Ö","O").replaceAll("Ç","C")
+ .replace(/\(.*?\)|\[.*?\]/g," ")
+ .replace(/\b(HD|SD|FHD|UHD|4K|HEVC|YEDEK|ALTERNATIF|CANLI|YOUTUBE)\b/g," ")
+ .replace(/[^A-Z0-9]/g,"")}
+function epgFor(ch){
+ if(ch.id&&epg[ch.id])return epg[ch.id];           // 1) tvg-id varsa o
+ let n=normName(ch.tvgName||ch.name);               // 2) yoksa kanal adı
+ if(epgByName[n])return epgByName[n];
+ let n2=normName(ch.name);
+ if(epgByName[n2])return epgByName[n2];
+ // 3) TV eki farkı: "ATV" <-> "ATVTV", "SHOW" <-> "SHOWTV"
+ if(epgByName[n2+"TV"])return epgByName[n2+"TV"];
+ if(n2.endsWith("TV")&&epgByName[n2.slice(0,-2)])return epgByName[n2.slice(0,-2)];
+ return[]}
 async function loadEpg(url){try{
  let r=await fetch(url);let doc=new DOMParser().parseFromString(await r.text(),"text/xml");
- epg={};
+ epg={};epgByName={};
+ doc.querySelectorAll("channel").forEach(ch=>{
+  let id=(ch.getAttribute("id")||"").toLowerCase();
+  epgByName[normName(id)]=id;
+  ch.querySelectorAll("display-name").forEach(d=>{epgByName[normName(d.textContent)]=id});
+ });
  doc.querySelectorAll("programme").forEach(e=>{
   let id=(e.getAttribute("channel")||"").toLowerCase();
   (epg[id]=epg[id]||[]).push({title:e.querySelector("title")?.textContent||"",
    desc:e.querySelector("desc")?.textContent||"",
    start:parseDate(e.getAttribute("start")||""),stop:parseDate(e.getAttribute("stop")||"")})});
+ for(let k in epgByName)epgByName[k]=epg[epgByName[k]]||[];
  draw();
 }catch(e){console.log("EPG hata",e)}}
-function nowProg(ch){let n=new Date();return (epg[ch.id]||[]).find(p=>n>p.start&&n<p.stop)}
+function nowProg(ch){let n=new Date();return epgFor(ch).find(p=>n>p.start&&n<p.stop)}
 function drawCats(){$("cats").innerHTML=CATS.map(c=>
  `<button class="${c==cat?'on':''}" onclick="cat='${c}';group='HEPSİ';drawCats();drawGroups();draw()">${c}</button>`).join("")}
 function drawGroups(){
@@ -117,8 +139,8 @@ function draw(){
 }
 async function openDetail(i){cur=all[i];
  $("home").style.display="none";$("detail").style.display="block";window.scrollTo(0,0);
- $("dname").textContent=cur.name;$("dposter").style.display="none";$("dinfo").textContent="Bilgi aranıyor...";
- let list=(epg[cur.id]||[]).filter(p=>p.stop>new Date()).slice(0,30);
+ $("dname").textContent=cur.name;playCur();$("dposter").style.display="none";$("dinfo").textContent="Bilgi aranıyor...";
+ let list=epgFor(cur).filter(p=>p.stop>new Date()).slice(0,30);
  $("depg").innerHTML=list.map(p=>
   `<li><b>${String(p.start.getHours()).padStart(2,"0")}:${String(p.start.getMinutes()).padStart(2,"0")}</b> ${p.title}<br><small>${p.desc}</small></li>`).join("")||"<li>EPG yok</li>";
  if(cur.cat=="CANLI"||cur.cat=="RADYO"){$("dinfo").textContent=list.length?"EPG aşağıda":"EPG yok";
@@ -134,13 +156,33 @@ async function openDetail(i){cur=all[i];
   $("dinfo").textContent=w.extract||"Bilgi bulunamadı";
  }catch(e){$("dinfo").textContent="Bilgi bulunamadı"}
 }
-function closeDetail(){$("v").pause();$("detail").style.display="none";$("home").style.display="block"}
-$("playBtn").onclick=()=>{let v=$("v");window.scrollTo(0,0);
+function closeDetail(){stopPlayers();$("v").removeAttribute("src");$("v").load();$("detail").style.display="none";$("home").style.display="block"}
+function stopPlayers(){let v=$("v");v.pause();
  if(hls){hls.destroy();hls=null}
- if(cur.url.includes(".m3u8")&&window.Hls&&Hls.isSupported()){
-  hls=new Hls();hls.loadSource(cur.url);hls.attachMedia(v);
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play());
- }else{v.src=cur.url;v.play().catch(e=>alert("Oynatılamadı: "+e.message))}};
+ if(mpeg){try{mpeg.destroy()}catch(e){}mpeg=null}
+ if(dash){try{dash.reset()}catch(e){}dash=null}}
+function playCur(){let v=$("v"),u=cur.url,low=u.toLowerCase().split("?")[0];
+ stopPlayers();$("dinfo").dataset.err="";
+ let fail=m=>{$("dinfo").textContent="⚠ Açılamadı: "+m+" | "+u};
+ v.onerror=()=>fail("tarayıcı bu formatı/kodeği desteklemiyor veya yayın CORS engelli");
+ // 1) DASH .mpd
+ if(low.endsWith(".mpd")&&window.dashjs){
+  dash=dashjs.MediaPlayer().create();dash.initialize(v,u,true);return}
+ // 2) TS / FLV -> mpegts.js
+ if((low.endsWith(".ts")||low.endsWith(".flv"))&&window.mpegts&&mpegts.isSupported()){
+  mpeg=mpegts.createPlayer({type:low.endsWith(".flv")?"flv":"mpegts",isLive:true,url:u});
+  mpeg.attachMediaElement(v);mpeg.load();mpeg.play().catch(()=>{});
+  mpeg.on(mpegts.Events.ERROR,(t,d)=>fail(t+" "+d));return}
+ // 3) HLS .m3u8 veya uzantısız yayın -> hls.js
+ if((low.includes(".m3u8")||!/\.(mp4|mkv|avi|mp3|aac|m4a|ogg|webm)$/.test(low))&&window.Hls&&Hls.isSupported()){
+  hls=new Hls({enableWorker:true});hls.loadSource(u);hls.attachMedia(v);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
+  hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){
+   if(d.type==Hls.ErrorTypes.NETWORK_ERROR)fail("yayına ulaşılamıyor (CORS / http engeli / link ölü)");
+   else if(d.type==Hls.ErrorTypes.MEDIA_ERROR)hls.recoverMediaError();
+   else fail(d.details)}});return}
+ // 4) mp4 / mp3 / aac / webm -> direkt (mkv/avi tarayıcıda açılmaz, APK'da açılır)
+ v.src=u;v.play().catch(()=>{})}
 $("q").oninput=draw;
 load();
 </script></body></html>
