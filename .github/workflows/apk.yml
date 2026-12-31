@@ -1,0 +1,21 @@
+name: APK OLUSTUR
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: flutter create --platforms=android,windows,web --org com.mirti68 --project-name mirti68_player .
+      - run: |
+          # bizim dosyalar create ile ezilmesin diye gitten geri al
+          git checkout -- lib pubspec.yaml android/app/src/main/AndroidManifest.xml || true
+          flutter pub get
+      - run: flutter build apk --release --split-per-abi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MIRTI68-APK
+          path: build/app/outputs/flutter-apk/*.apk
