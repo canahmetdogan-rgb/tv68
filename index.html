@@ -24,6 +24,9 @@ video{width:100%;aspect-ratio:16/9;background:#000}
 .big{background:#dc2626;color:#fff;border:0;padding:16px 28px;font-size:22px;border-radius:8px;cursor:pointer;width:100%}
 .back{background:#333;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
 li{margin:8px 0;color:#ddd}li small{color:#999}
+#mini{display:none;position:fixed;left:0;right:0;bottom:0;background:#000e;padding:12px;z-index:99;align-items:center;gap:10px}
+#mini img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+#mini b{flex:1}
 </style></head><body>
 <div id="home">
 <header><b>MIRTI68</b><span id="status">Yükleniyor...</span>
@@ -43,8 +46,12 @@ li{margin:8px 0;color:#ddd}li small{color:#999}
 <h3 style="color:#fbbf24">EPG / Yayın Akışı</h3>
 <ul id="depg"></ul>
 </div>
+<div id="mini"><img src="https://i.imgur.com/qXVln0D.jpeg"><b id="miniName"></b>
+<button class="back" onclick="openDetail(all.indexOf(cur))">Aç</button>
+<button class="back" onclick="stopMini()">⏹ Durdur</button></div>
 
 <script>
+const RADYO_IMG="https://i.imgur.com/qXVln0D.jpeg";
 const M3U_URL="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/refs/heads/main/68.m3u";
 let all=[],epg={},epgByName={},mpeg=null,dash=null,cat="CANLI",group="HEPSİ",cur=null,hls=null;
 const CATS=["CANLI","FİLM","DİZİ","RADYO","TÜMÜ"];
@@ -77,6 +84,7 @@ async function load(){
     if(url){let g=attr(l,"group-title")||"GRUPSUZ";
      list.push({name,url,group:g,logo:attr(l,"tvg-logo"),id:attr(l,"tvg-id").toLowerCase(),tvgName:attr(l,"tvg-name"),cat:getCat(l,g)})}
    }}
+  list.unshift({name:"🔥 ŞÖMİNE",url:"https://iptv.prosto.tv:7000/ch318/tracks-v1a1/mono.m3u8",group:"ŞÖMİNE",logo:RADYO_IMG,id:"",tvgName:"",cat:"CANLI"});
   all=list;group="HEPSİ";
   let c=x=>all.filter(e=>e.cat==x).length;
   $("status").textContent=`${all.length} içerik • CANLI ${c("CANLI")} • FİLM ${c("FİLM")} • DİZİ ${c("DİZİ")} • RADYO ${c("RADYO")}`;
@@ -138,12 +146,16 @@ function draw(){
  if(items.length>800)$("list").innerHTML+=`<p>${items.length} sonuç, ilk 800 gösteriliyor. Ara veya grup seç.</p>`;
 }
 async function openDetail(i){cur=all[i];
- $("home").style.display="none";$("detail").style.display="block";window.scrollTo(0,0);
+ $("mini").style.display="none";$("home").style.display="none";$("detail").style.display="block";window.scrollTo(0,0);
  $("dname").textContent=cur.name;playCur();$("dposter").style.display="none";$("dinfo").textContent="Bilgi aranıyor...";
  let list=epgFor(cur).filter(p=>p.stop>new Date()).slice(0,30);
  $("depg").innerHTML=list.map(p=>
   `<li><b>${String(p.start.getHours()).padStart(2,"0")}:${String(p.start.getMinutes()).padStart(2,"0")}</b> ${p.title}<br><small>${p.desc}</small></li>`).join("")||"<li>EPG yok</li>";
- if(cur.cat=="CANLI"||cur.cat=="RADYO"){$("dinfo").textContent=list.length?"EPG aşağıda":"EPG yok";
+ if(cur.cat=="RADYO"){$("dinfo").textContent="📻 Radyo çalıyor, geri dönsen de arkada çalmaya devam eder.";
+  $("v").style.aspectRatio="auto";$("v").style.height="54px";
+  $("dposter").src=RADYO_IMG;$("dposter").style.display="block";return}
+ $("v").style.aspectRatio="16/9";$("v").style.height="auto";
+ if(cur.cat=="CANLI"){$("dinfo").textContent=list.length?"EPG aşağıda":"EPG yok";
   if(cur.logo){$("dposter").src=cur.logo;$("dposter").style.display="block"}return}
  try{
   let clean=cur.name.replace(/\(.*?\)|\[.*?\]|S\d+E\d+|\d+\.?\s*Bölüm/gi,"").trim();
@@ -156,7 +168,14 @@ async function openDetail(i){cur=all[i];
   $("dinfo").textContent=w.extract||"Bilgi bulunamadı";
  }catch(e){$("dinfo").textContent="Bilgi bulunamadı"}
 }
-function closeDetail(){stopPlayers();$("v").removeAttribute("src");$("v").load();$("detail").style.display="none";$("home").style.display="block"}
+function closeDetail(){
+ if(cur&&cur.cat=="RADYO"&&!$("v").paused){ // arkada çalsın
+  $("detail").style.display="none";$("home").style.display="block";
+  $("miniName").textContent="📻 "+cur.name;$("mini").style.display="flex";return}
+ stopPlayers();$("v").removeAttribute("src");$("v").load();
+ $("mini").style.display="none";
+ $("detail").style.display="none";$("home").style.display="block"}
+function stopMini(){stopPlayers();$("v").removeAttribute("src");$("v").load();$("mini").style.display="none"}
 function stopPlayers(){let v=$("v");v.pause();
  if(hls){hls.destroy();hls=null}
  if(mpeg){try{mpeg.destroy()}catch(e){}mpeg=null}
