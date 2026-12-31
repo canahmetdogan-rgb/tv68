@@ -35,16 +35,14 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) min
 <nav id="cats"></nav><div id="groups"></div><div id="status">Yükleniyor...</div>
 <main>
 <section id="left">
-<video id="v" controls playsinline poster="https://i.imgur.com/qXVln0D.jpeg"></video>
+<video id="v" controls playsinline autoplay muted loop src="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/main/info.mp4"></video>
 <img id="radioImg" src="https://i.imgur.com/qXVln0D.jpeg">
-<div id="now">🔥 ŞÖMİNE hazır</div><ul id="depg"></ul>
+<div id="now">Kanal seç, oynasın</div><ul id="depg"></ul>
 </section>
 <section id="list"></section>
 </main>
 <script>
 const M3U_URL="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/refs/heads/main/68.m3u";
-const SOMINE={name:"🔥 ŞÖMİNE",group:"ŞÖMİNE",logo:"https://i.imgur.com/qXVln0D.jpeg",id:"",tvgName:"",cat:"CANLI",
- url:"https://iptv.prosto.tv:7000/ch318/tracks-v1a1/mono.m3u8"};
 let all=[],epg={},epgByName={},cat="CANLI",group="HEPSİ",hls=null,mpeg=null,dash=null,cur=null;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 const CATS=["CANLI","FİLM","DİZİ","RADYO","FAVORİ"];
@@ -70,7 +68,7 @@ async function load(){$("status").textContent="Liste indiriliyor...";
      if(u.startsWith("http")){url=u;break}if(u.startsWith("#EXTINF"))break}
     if(url){let g=attr(l,"group-title")||"GRUPSUZ";
      list.push({name,url,group:g,logo:attr(l,"tvg-logo"),id:attr(l,"tvg-id").toLowerCase(),tvgName:attr(l,"tvg-name"),cat:getCat(l,g)})}}}
-  all=[SOMINE,...list];group="HEPSİ";
+  all=list;group="HEPSİ";
   let c=x=>all.filter(e=>e.cat==x).length;
   $("status").textContent=`${all.length} içerik | CANLI:${c("CANLI")} FİLM:${c("FİLM")} DİZİ:${c("DİZİ")} RADYO:${c("RADYO")}`;
   drawCats();drawGroups();draw();
@@ -100,13 +98,17 @@ async function loadEpg(url){try{
  for(let k in epgByName)epgByName[k]=epg[epgByName[k]]||[];
  draw()}catch(e){}}
 function nowProg(ch){let n=new Date();return epgFor(ch).find(p=>n>p.start&&n<p.stop)}
+function playInfo(){let v=$("v");stopMain();
+ v.muted=true;v.loop=true;
+ v.src="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/main/info.mp4";
+ v.play().catch(()=>{})}
 function setCat(c){cat=c;group="HEPSİ";
  if(c=="RADYO"){ // canlı ekranı gider, resim gelir
   stopMain();$("v").style.display="none";$("radioImg").style.display="block";
   $("now").textContent="📻 Radyo seç, çalsın";$("depg").innerHTML="";
- }else{ // radyodan çıkınca resim gider, ekran gelir, radyo durur
-  stopMain();$("radioImg").style.display="none";$("v").style.display="block";
-  $("now").textContent=c=="CANLI"?"🔥 ŞÖMİNE hazır":"Seç, oynasın";$("depg").innerHTML="";
+ }else{ // radyodan çıkınca resim gider, ana ekranda info oynar
+  $("radioImg").style.display="none";$("v").style.display="block";playInfo();
+  $("now").textContent="Seç, oynasın";$("depg").innerHTML="";
  }
  drawCats();drawGroups();draw()}
 function drawCats(){$("cats").innerHTML=CATS.map(c=>
@@ -128,7 +130,7 @@ function stopMain(){let v=$("v");v.pause();
  if(hls){hls.destroy();hls=null}if(mpeg){try{mpeg.destroy()}catch(e){}mpeg=null}
  if(dash){try{dash.reset()}catch(e){}dash=null}
  v.removeAttribute("src");v.load()}
-function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?")[0];
+function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?")[0];v.muted=false;v.loop=false;
  if(cur.cat=="RADYO"){$("v").style.display="none";$("radioImg").style.display="block"}
  else{$("radioImg").style.display="none";$("v").style.display="block"}
  $("now").textContent=(cur.cat=="RADYO"?"📻 ":"")+cur.name+" | "+cur.group;
@@ -136,7 +138,7 @@ function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?"
  $("depg").innerHTML=list.map(p=>
   `<li>${String(p.start.getHours()).padStart(2,"0")}:${String(p.start.getMinutes()).padStart(2,"0")} ${p.title}</li>`).join("");
  stopMain();
- let fail=m=>$("now").textContent="⚠ Açılamadı: "+m+" | "+u;
+ let fail=m=>$("now").textContent="⚠ Açılamadı: "+m;
  if(low.endsWith(".mpd")&&window.dashjs){dash=dashjs.MediaPlayer().create();dash.initialize(v,u,true);return}
  if((low.endsWith(".ts")||low.endsWith(".flv"))&&window.mpegts&&mpegts.isSupported()){
   mpeg=mpegts.createPlayer({type:low.endsWith(".flv")?"flv":"mpegts",isLive:true,url:u});
