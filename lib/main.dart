@@ -129,4 +129,3 @@ class _Play extends State<Play>{
    Positioned(top:16,left:60,right:20,child:Text(widget.ch.name,style:const TextStyle(color:Colors.white,fontSize:20,fontWeight:FontWeight.bold),overflow:TextOverflow.ellipsis)),
   ]));
 }
-main.dart
