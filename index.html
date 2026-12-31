@@ -14,16 +14,15 @@ button{padding:8px 13px;border:0;border-radius:20px;background:#1f2937;color:#ff
 button.on{background:#e11d48}#groups button{font-size:13px;padding:6px 11px}#groups button.on{background:#f59e0b;color:#000}
 #groupRow{display:flex;align-items:center;background:#0f172a;flex:none}
 #groups{flex:1;min-width:0;scroll-behavior:smooth}.arrow{flex:none;font-size:20px;padding:8px 12px;margin:0 4px;background:#e11d48}
-#status{padding:4px 12px;color:#fbbf24;font-size:13px;flex:none}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;padding:8px 10px}
 #left{min-height:0;display:flex;flex-direction:column;align-items:center}
-#screen{position:relative;width:100%;flex:none;display:flex;align-items:center;justify-content:center}
+#screen{position:relative;width:100%;flex:none;display:flex}
 #v,#radioImg{width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain}
 #radioImg{display:none;object-fit:cover}
 #loading{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#0008;font-size:18px;z-index:3}
 .spin{width:46px;height:46px;border:5px solid #fff3;border-top-color:#e11d48;border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-#controls{display:none;width:100%;max-width:760px;gap:8px;align-items:center;padding:8px 0 2px}
+#controls{display:none;width:100%;gap:8px;align-items:center;padding:8px 0 2px}
 #controls button{font-size:18px;padding:9px 16px}#controls input{flex:1}
 #now{padding:6px;text-align:center}
 #depg{margin:0;padding-left:18px;overflow-y:auto;min-height:0;font-size:14px;color:#d1d5db}
@@ -37,7 +36,6 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minm
 <header><h1>📺 Mırtı TV</h1><input id="q" placeholder="Ara: film, dizi..."><span style="flex:1"></span><button onclick="load()">Yenile</button></header>
 <nav id="cats"></nav>
 <div id="groupRow"><button class="arrow" onclick="scrollGroups(-1)">◀</button><div id="groups"></div><button class="arrow" onclick="scrollGroups(1)">▶</button></div>
-<div id="status">Yükleniyor...</div>
 <main><section id="left">
 <div id="screen">
 <video id="v" controls playsinline autoplay muted loop src="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/main/info.mp4"></video>
@@ -57,13 +55,14 @@ let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 const CATS=["CANLI","FİLM","DİZİ","RADYO","FAVORİ"];
 const up=s=>(s||"").toUpperCase().replaceAll("İ","I").replaceAll("ı","I");
 const $=id=>document.getElementById(id);
+const prox=u=>u.startsWith("http://")?PROXY+encodeURIComponent(u):u;
 function getCat(line,g){let G=up(g);
  if(/radio\s*=\s*"(true|1)"/i.test(line))return"RADYO";
  if(G.includes("DIZI"))return"DİZİ";
  if(G.includes("FILM"))return"FİLM";
  return"CANLI"}
 function attr(l,k){let m=l.match(new RegExp(k+'="([^"]*)"'));return m?m[1]:""}
-async function load(){$("status").textContent="Liste indiriliyor...";
+async function load(){
  try{let r=await fetch(M3U_URL+"?t="+Date.now(),{cache:"no-store"});
   if(!r.ok)throw new Error("HTTP "+r.status);
   let lines=(await r.text()).split(/\r?\n/),epgUrl="",list=[];
@@ -79,10 +78,9 @@ async function load(){$("status").textContent="Liste indiriliyor...";
      list.push({name,url,group:g,logo:attr(l,"tvg-logo"),id:attr(l,"tvg-id").toLowerCase(),tvgName:attr(l,"tvg-name"),cat:getCat(l,g)})}}}
   all=list;group="HEPSİ";
   let c=x=>all.filter(e=>e.cat==x).length;
-  $("status").textContent=`${all.length} içerik | CANLI:${c("CANLI")} FİLM:${c("FİLM")} DİZİ:${c("DİZİ")} RADYO:${c("RADYO")}`;
   drawCats();drawGroups();draw();
   if(epgUrl)loadEpg(epgUrl.split(",")[0].trim());
- }catch(e){$("status").textContent="HATA: "+e.message}}
+ }catch(e){$("now").textContent="HATA: "+e.message}}
 function parseDate(s){let m=s.trim().match(/^(\d{14})\s*([+-]\d{4})?/);if(!m)return new Date();
  let d=m[1],dt=Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+d.slice(8,10),+d.slice(10,12),+d.slice(12,14));
  if(m[2]){let sg=m[2][0]=="-"?-1:1;dt-=sg*((+m[2].slice(1,3))*60+(+m[2].slice(3,5)))*60000}
@@ -152,31 +150,34 @@ function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?"
  $("depg").innerHTML=list.map((p,i)=>
   `<li><b style="color:#fbbf24">${i==0?"▶ Şimdi":"⏭ Sonra"} ${String(p.start.getHours()).padStart(2,"0")}:${String(p.start.getMinutes()).padStart(2,"0")}</b> ${p.title}</li>`).join("");
  stopMain();showLoading(true);
- // Radyo: .m3u8 değilse direkt çal (Shoutcast/Icecast, uzantısız yayınlar)
  if(cur.cat=="RADYO"&&!low.includes(".m3u8")&&!low.endsWith(".mpd")){
-  v.src=u;v.play().catch(()=>{showLoading(false);$("now").textContent="⚠ Açılamadı: radyo yayını"});return}
+  v.src=prox(u);v.play().catch(()=>{showLoading(false);$("now").textContent="⚠ Açılamadı: radyo yayını"});return}
  let triedNative=false;
- let fail=m=>{ // yedek oynatıcı: direkt dene
-  if(!triedNative){triedNative=true;
-   if(hls){hls.destroy();hls=null}
-   v.src=u;v.play().catch(()=>{showLoading(false);$("now").textContent="⚠ Açılamadı: "+m});return}
+ let fail=m=>{
+  if(!triedNative){triedNative=true;if(hls){hls.destroy();hls=null}
+   v.src=prox(u);v.play().catch(()=>{showLoading(false);$("now").textContent="⚠ Açılamadı: "+m});return}
   showLoading(false);$("now").textContent="⚠ Açılamadı: "+m};
  if(low.endsWith(".mpd")){
   if(window.shaka&&shaka.Player.isBrowserSupported()){shaka=new shaka.Player();shaka.attach(v);
-   shaka.load(u).then(()=>v.play().catch(()=>{})).catch(()=>fail("DASH açılamadı"));return}
-  if(window.dashjs){dash=dashjs.MediaPlayer().create();dash.initialize(v,u,true);return}}
- if((low.endsWith(".ts")||low.endsWith(".flv"))&&window.mpegts&&mpegts.isSupported()){
-  mpeg=mpegts.createPlayer({type:low.endsWith(".flv")?"flv":"mpegts",isLive:true,url:u});
-  mpeg.attachMediaElement(v);mpeg.load();mpeg.play().catch(()=>{});return}
+   shaka.load(prox(u)).then(()=>v.play().catch(()=>{})).catch(()=>fail("DASH açılamadı"));return}
+  if(window.dashjs){dash=dashjs.MediaPlayer().create();dash.initialize(v,prox(u),true);return}}
+ if((low.endsWith(".ts")||low.endsWith(".flv")||u.includes("extension=ts"))&&window.mpegts&&mpegts.isSupported()){
+  let urls=[u,PROXY+encodeURIComponent(u)],ai=0; // once direkt (senin IP), olmazsa proxy
+  let tryTs=()=>{if(mpeg){try{mpeg.destroy()}catch(e){}}
+   mpeg=mpegts.createPlayer({type:low.endsWith(".flv")?"flv":"mpegts",isLive:true,url:urls[ai]});
+   mpeg.attachMediaElement(v);mpeg.load();mpeg.play().catch(()=>{});
+   mpeg.on(mpegts.Events.ERROR,(t,d)=>{ai++;
+    if(ai<urls.length){$("now").textContent="Direkt olmadı, proxy deneniyor...";tryTs()}
+    else fail("ts açılamadı ("+t+" "+d+")")})};
+  tryTs();return}
  if((low.includes(".m3u8")||!/\.(mp4|mkv|avi|mp3|aac|m4a|ogg|webm)$/.test(low))&&window.Hls&&Hls.isSupported()){
-  hls=new Hls();hls.loadSource(u);hls.attachMedia(v);
+  hls=new Hls();hls.loadSource(prox(u));hls.attachMedia(v);
   hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{}));
-  let triedProxy=false;
+  let triedProxy=u.startsWith("http://");
   hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){
-   if(!triedProxy){triedProxy=true; // CORS ise proxyden dene
-    hls.loadSource(PROXY+encodeURIComponent(u));hls.startLoad();return}
+   if(!triedProxy){triedProxy=true;hls.loadSource(PROXY+encodeURIComponent(u));hls.startLoad();return}
    fail("yayına ulaşılamıyor (CORS/http/link ölü)")}});return}
- v.src=u;v.play().catch(()=>{})}
+ v.src=prox(u);v.play().catch(()=>fail("format desteklenmiyor"))}
 let vv=$("v");
 vv.addEventListener("waiting",()=>{if(cur)showLoading(true)});
 vv.addEventListener("playing",()=>showLoading(false));
