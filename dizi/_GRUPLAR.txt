@@ -1966,7 +1966,7 @@ Toplam dizi: 2079 (min 5 bolum)
   13 | w/walkerindependence.m3u | Walker Independence
    6 | w/walkingwithbeasts.m3u | Walking with Beasts
    6 | w/walkingwithdinosaurs.m3u | Walking with Dinosaurs
-  19 | w/wandavision.m3u | WandaVision
+  18 | w/wandavision.m3u | WandaVision
   36 | w/wanted.m3u | Wanted
   16 | w/war.m3u | WAR
   48 | w/waroftheworlds.m3u | War of the Worlds
