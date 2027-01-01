@@ -17,11 +17,27 @@ button.on{background:#e11d48}#groups button{font-size:13px;padding:6px 11px}#gro
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;padding:8px 10px}
 #left{min-height:0;display:flex;flex-direction:column;align-items:center}
 #screen{position:relative;width:100%;flex:none;display:flex}
-#v,#radioImg{width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain}
-#radioImg{display:none;object-fit:cover}
+#v{width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain}
 #loading{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#0008;font-size:18px;z-index:3}
 .spin{width:46px;height:46px;border:5px solid #fff3;border-top-color:#e11d48;border-radius:50%;animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
+/* --- RADYO EKRANI --- */
+#radioPanel{display:none;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;position:relative;background:#141414}
+#radioBg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(45px) brightness(.45);transition:background-image .5s}
+#radioIn{position:relative;z-index:2;height:100%;display:flex;align-items:center;gap:4%;padding:4%}
+#radioCover{height:88%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#222;box-shadow:0 15px 40px #000a;flex:none}
+#radioInfo{min-width:0;flex:1}
+#radioChan{color:#ff3b30;font-weight:bold;font-size:clamp(12px,1.6vw,18px);letter-spacing:1px}
+#radioSong{font-size:clamp(22px,3.4vw,44px);font-weight:800;line-height:1.1;margin:6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radioArtist{color:#d1d5db;font-size:clamp(14px,2vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#radioNext{color:#9ca3af;font-size:clamp(11px,1.4vw,16px);margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#eq{display:flex;align-items:flex-end;gap:3px;height:52px;margin-top:14px}
+#eq i{flex:1;max-width:7px;background:linear-gradient(#ff6b60,#e11d48);border-radius:3px;height:15%}
+#radioPanel.playing #eq i{animation:eq .7s ease-in-out infinite alternate}
+@keyframes eq{from{height:10%}to{height:100%}}
+#liveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-right:6px}
+#radioPanel.playing #liveDot{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
 #controls{display:none;width:100%;gap:8px;align-items:center;padding:8px 0 2px}
 #controls button{font-size:18px;padding:9px 16px}#controls input{flex:1}
 #now{padding:6px;text-align:center}
@@ -31,7 +47,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minm
 .card img{width:100%;height:58px;object-fit:contain;background:#fff;border-radius:6px}
 .card b{display:block;margin-top:7px;font-size:14px}.card small{color:#9ca3af;display:block}
 .epg{color:#fbbf24!important}.fav{float:right;background:none;padding:0}
-@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}#radioCover{height:70%}}
 </style></head><body>
 <header><h1>📺 Mırtı TV</h1><input id="q" placeholder="Ara: film, dizi..."><span style="flex:1"></span><button onclick="load()">Yenile</button></header>
 <nav id="cats"></nav>
@@ -39,7 +55,15 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minm
 <main><section id="left">
 <div id="screen">
 <video id="v" controls playsinline autoplay muted loop src="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/main/info.mp4"></video>
-<img id="radioImg" src="https://i.imgur.com/qXVln0D.jpeg">
+<div id="radioPanel"><div id="radioBg"></div><div id="radioIn">
+<img id="radioCover" src="https://i.imgur.com/qXVln0D.jpeg">
+<div id="radioInfo">
+<div id="radioChan"><span id="liveDot"></span>CANLI • RADYO SEÇ</div>
+<div id="radioSong">Mırtı Radyo</div>
+<div id="radioArtist">Bir kanal seç, çalsın</div>
+<div id="eq"></div>
+<div id="radioNext"></div>
+</div></div></div>
 <div id="loading"><div class="spin"></div>Yükleniyor...</div></div>
 <div id="controls"><button id="btnPlay" onclick="togglePlay()">⏸</button>
 <button onclick="stopRadio()">⏹ Stop</button><span>🔊</span>
@@ -50,14 +74,19 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.2fr) minm
 const M3U_URL="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/refs/heads/main/68.m3u";
 const PROXY="https://tv.canahmetdogan.workers.dev/?url=";
 const INFO="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/main/info.mp4";
-let all=[],epg={},epgByName={},cat="CANLI",group="HEPSİ",hls=null,mpeg=null,dash=null,shaka=null,cur=null;
+const DEF_COVER="https://i.imgur.com/qXVln0D.jpeg";
+let all=[],epg={},epgByName={},cat="CANLI",group="HEPSİ",hls=null,mpeg=null,dash=null,shaka=null,cur=null,metaTimer=null;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 const CATS=["CANLI","FİLM","DİZİ","RADYO","FAVORİ"];
 const up=s=>(s||"").toUpperCase().replaceAll("İ","I").replaceAll("ı","I");
 const $=id=>document.getElementById(id);
 const prox=u=>u.startsWith("http://")?PROXY+encodeURIComponent(u):u;
+/* ekolayzer çubukları: her biri farklı hızda */
+$("eq").innerHTML=Array.from({length:42},(_,i)=>
+ `<i style="animation-duration:${(.45+((i*37)%50)/70).toFixed(2)}s;animation-delay:${(-(i%9)*.09).toFixed(2)}s"></i>`).join("");
 function getCat(line,g){let G=up(g);
  if(/radio\s*=\s*"(true|1)"/i.test(line))return"RADYO";
+ if(G.includes("RADYO")||G.includes("MUZIK"))return"RADYO";
  if(G.includes("DIZI"))return"DİZİ";
  if(G.includes("FILM"))return"FİLM";
  return"CANLI"}
@@ -76,20 +105,19 @@ async function load(){
      if(u.startsWith("http")){url=u;break}if(u.startsWith("#EXTINF"))break}
     if(url){let g=attr(l,"group-title")||"GRUPSUZ";
      list.push({name,url,group:g,logo:attr(l,"tvg-logo"),id:attr(l,"tvg-id").toLowerCase(),tvgName:attr(l,"tvg-name"),cat:getCat(l,g)})}}}
-  all=list;group="HEPSİ";
-  let c=x=>all.filter(e=>e.cat==x).length;
-  drawCats();drawGroups();draw();
+  all=list;group="HEPSİ";drawCats();drawGroups();draw();
   if(epgUrl)loadEpg(epgUrl.split(",")[0].trim());
  }catch(e){$("now").textContent="HATA: "+e.message}}
 function parseDate(s){let m=s.trim().match(/^(\d{14})\s*([+-]\d{4})?/);if(!m)return new Date();
- let d=m[1],dt=Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+d.slice(8,10),+d.slice(10,12),+d.slice(12,14));
+ let d=m[1],dt=Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+d.slice(8,10),+d.slice(12,14),+d.slice(12,14));
+ dt=Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+d.slice(8,10),+d.slice(10,12),+d.slice(12,14));
  if(m[2]){let sg=m[2][0]=="-"?-1:1;dt-=sg*((+m[2].slice(1,3))*60+(+m[2].slice(3,5)))*60000}
  return new Date(dt)}
 function normName(s){return up(s).replaceAll("Ğ","G").replaceAll("Ü","U").replaceAll("Ş","S").replaceAll("Ö","O").replaceAll("Ç","C")
  .replace(/\(.*?\)|\[.*?\]/g," ").replace(/\b(HD|SD|FHD|UHD|4K|HEVC|YEDEK|CANLI|YOUTUBE)\b/g," ").replace(/[^A-Z0-9]/g,"")}
 function epgFor(ch){if(ch.id&&epg[ch.id])return epg[ch.id];
  let n=normName(ch.tvgName||ch.name);if(epgByName[n])return epgByName[n];
- let n2=normName(ch.name);if(epgByName[n2])return epgByName[n2];
+ let n2=normName(ch.name);if(epgByName)return epgByName;
  if(epgByName[n2+"TV"])return epgByName[n2+"TV"];
  if(n2.endsWith("TV")&&epgByName[n2.slice(0,-2)])return epgByName[n2.slice(0,-2)];
  return[]}
@@ -101,19 +129,37 @@ async function loadEpg(url){try{
   ch.querySelectorAll("display-name").forEach(d=>epgByName[normName(d.textContent)]=id)});
  doc.querySelectorAll("programme").forEach(e=>{let id=(e.getAttribute("channel")||"").toLowerCase();
   (epg[id]=epg[id]||[]).push({title:e.querySelector("title")?.textContent||"",
+   desc:e.querySelector("desc")?.textContent||"",
    start:parseDate(e.getAttribute("start")||""),stop:parseDate(e.getAttribute("stop")||"")})});
  for(let k in epgByName)epgByName[k]=epg[epgByName[k]]||[];
- draw()}catch(e){}}
+ draw();if(cur&&cur.cat=="RADYO")updateRadioInfo()}catch(e){}}
 function nowProg(ch){let n=new Date();return epgFor(ch).find(p=>n>p.start&&n<p.stop)}
 function showLoading(on){$("loading").style.display=on?"flex":"none"}
 function scrollGroups(d){$("groups").scrollBy({left:d*350,behavior:"smooth"})}
 function playInfo(){stopMain();let v=$("v");v.muted=true;v.loop=true;v.src=INFO;v.play().catch(()=>{})}
+/* --- radyo ekranını güncelle: "Sanatçı - Şarkı" formatını ayırır --- */
+function updateRadioInfo(){
+ if(!cur||cur.cat!="RADYO")return;
+ let list=epgFor(cur).filter(p=>p.stop>new Date());
+ let p=list[0],nx=list[1];
+ let cover=cur.logo||DEF_COVER;
+ $("radioCover").src=cover;
+ $("radioBg").style.backgroundImage=`url("${cover}")`;
+ $("radioChan").innerHTML='<span id="liveDot"></span>CANLI • '+cur.name;
+ if(p&&p.title){
+  let t=p.title.split(/\s[-–—]\s/);
+  if(t.length>1){$("radioSong").textContent=t.slice(1).join(" - ");$("radioArtist").textContent=t[0]}
+  else{$("radioSong").textContent=p.title;$("radioArtist").textContent=p.desc||cur.group}
+ }else{$("radioSong").textContent=cur.name;$("radioArtist").textContent="Canlı yayın"}
+ $("radioNext").textContent=nx?"⏭ Sıradaki: "+nx.title:"";
+ document.title="📻 "+$("radioSong").textContent+" • "+cur.name;
+}
 function setCat(c){cat=c;group="HEPSİ";showLoading(false);
  $("q").style.display=(c=="FİLM"||c=="DİZİ")?"block":"none";
  if(c!="FİLM"&&c!="DİZİ")$("q").value="";
- if(c=="RADYO"){stopMain();$("v").style.display="none";$("radioImg").style.display="block";
+ if(c=="RADYO"){stopMain();$("v").style.display="none";$("radioPanel").style.display="block";
   $("controls").style.display="flex";$("now").textContent="📻 Radyo seç, çalsın";$("depg").innerHTML=""}
- else{$("radioImg").style.display="none";$("v").style.display="block";
+ else{$("radioPanel").style.display="none";$("v").style.display="block";
   $("controls").style.display="none";$("now").textContent="Seç, oynasın";$("depg").innerHTML="";playInfo()}
  drawCats();drawGroups();draw()}
 function drawCats(){$("cats").innerHTML=CATS.map(c=>
@@ -131,25 +177,28 @@ function draw(){let q=up($("q").value);
   <b>${e.name}</b><small>${e.group}</small>${p?`<small class="epg">▶ ${p.title}</small>`:""}</div>`}).join("")||"İçerik yok"}
 function toggleFav(i){let u=all[i].url;favs=favs.includes(u)?favs.filter(x=>x!=u):[...favs,u];
  localStorage.setItem("favs",JSON.stringify(favs));drawCats();draw()}
-function stopMain(){let v=$("v");v.pause();
+function stopMain(){let v=$("v");v.pause();$("radioPanel").classList.remove("playing");
+ clearInterval(metaTimer);
  if(hls){hls.destroy();hls=null}if(mpeg){try{mpeg.destroy()}catch(e){}mpeg=null}
  if(dash){try{dash.reset()}catch(e){}dash=null}if(shaka){try{shaka.destroy()}catch(e){}shaka=null}
  v.removeAttribute("src");v.load();showLoading(false)}
 function togglePlay(){let v=$("v");
  if(v.paused){v.play().catch(()=>{});$("btnPlay").textContent="⏸"}
- else{v.pause();$("btnPlay").textContent="▶"}}
+ else{v.pause();$("btnPlay").textContent="▶";$("radioPanel").classList.remove("playing")}}
 function stopRadio(){stopMain();$("btnPlay").textContent="▶";$("now").textContent="📻 Durduruldu"}
 function setVol(x){$("v").volume=x/100;$("v").muted=x==0}
 function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?")[0];
  v.muted=false;v.loop=false;
- if(cur.cat=="RADYO"){$("v").style.display="none";$("radioImg").style.display="block";$("controls").style.display="flex"}
- else{$("radioImg").style.display="none";$("v").style.display="block";$("controls").style.display="none"}
+ if(cur.cat=="RADYO"){$("v").style.display="none";$("radioPanel").style.display="block";$("controls").style.display="flex";updateRadioInfo();
+  metaTimer=setInterval(updateRadioInfo,30000)} /* şarkı değişince 30 sn'de bir yenile */
+ else{$("radioPanel").style.display="none";$("v").style.display="block";$("controls").style.display="none"}
  $("btnPlay").textContent="⏸";
  $("now").textContent=(cur.cat=="RADYO"?"📻 ":"")+cur.name+" | "+cur.group;
  let list=epgFor(cur).filter(p=>p.stop>new Date()).slice(0,2);
- $("depg").innerHTML=list.map((p,i)=>
+ $("depg").innerHTML=cur.cat=="RADYO"?"":list.map((p,i)=>
   `<li><b style="color:#fbbf24">${i==0?"▶ Şimdi":"⏭ Sonra"} ${String(p.start.getHours()).padStart(2,"0")}:${String(p.start.getMinutes()).padStart(2,"0")}</b> ${p.title}</li>`).join("");
  stopMain();showLoading(true);
+ if(cur.cat=="RADYO")metaTimer=setInterval(updateRadioInfo,30000);
  if(cur.cat=="RADYO"&&!low.includes(".m3u8")&&!low.endsWith(".mpd")){
   v.src=prox(u);v.play().catch(()=>{showLoading(false);$("now").textContent="⚠ Açılamadı: radyo yayını"});return}
  let triedNative=false;
@@ -162,7 +211,7 @@ function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?"
    shaka.load(prox(u)).then(()=>v.play().catch(()=>{})).catch(()=>fail("DASH açılamadı"));return}
   if(window.dashjs){dash=dashjs.MediaPlayer().create();dash.initialize(v,prox(u),true);return}}
  if((low.endsWith(".ts")||low.endsWith(".flv")||u.includes("extension=ts"))&&window.mpegts&&mpegts.isSupported()){
-  let urls=[u,PROXY+encodeURIComponent(u)],ai=0; // once direkt (senin IP), olmazsa proxy
+  let urls=[u,PROXY+encodeURIComponent(u)],ai=0;
   let tryTs=()=>{if(mpeg){try{mpeg.destroy()}catch(e){}}
    mpeg=mpegts.createPlayer({type:low.endsWith(".flv")?"flv":"mpegts",isLive:true,url:urls[ai]});
    mpeg.attachMediaElement(v);mpeg.load();mpeg.play().catch(()=>{});
@@ -180,7 +229,9 @@ function play(i){cur=all[i];let v=$("v"),u=cur.url,low=u.toLowerCase().split("?"
  v.src=prox(u);v.play().catch(()=>fail("format desteklenmiyor"))}
 let vv=$("v");
 vv.addEventListener("waiting",()=>{if(cur)showLoading(true)});
-vv.addEventListener("playing",()=>showLoading(false));
+vv.addEventListener("playing",()=>{showLoading(false);
+ if(cur&&cur.cat=="RADYO")$("radioPanel").classList.add("playing")});
+vv.addEventListener("pause",()=>$("radioPanel").classList.remove("playing"));
 vv.addEventListener("canplay",()=>showLoading(false));
 vv.addEventListener("error",()=>showLoading(false));
 $("q").oninput=draw;load();
