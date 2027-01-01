@@ -16,9 +16,11 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:10px;p
 #left{min-height:0;display:flex;flex-direction:column;align-items:center}
 #screen{position:relative;width:100%;flex:none;display:flex}
 #v{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;object-fit:contain}
-#radioImg{display:none;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;align-items:flex-end;gap:4px;padding:8% 5%}
-#radioImg i{flex:1;height:12%;border-radius:4px 4px 0 0;background:linear-gradient(to top,#e11d48,#f59e0b,#22c55e)}
-#radioImg.playing i{animation:eq .6s ease-in-out infinite alternate}
+#radioImg{display:none;position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+#radioImg img{width:100%;height:100%;object-fit:cover;display:block}
+#eq{position:absolute;left:0;right:0;bottom:0;height:28%;display:flex;align-items:flex-end;gap:4px;padding:0 5%;background:linear-gradient(to top,#000c,transparent)}
+#eq i{flex:1;height:12%;border-radius:4px 4px 0 0;background:linear-gradient(to top,#e11d48,#f59e0b,#22c55e)}
+#radioImg.playing #eq i{animation:eq .6s ease-in-out infinite alternate}
 @keyframes eq{from{height:8%}to{height:100%}}
 #controls{display:none;width:100%;gap:8px;align-items:center;padding:8px 0}
 #controls input{flex:1}#now{padding:6px;text-align:center}
@@ -33,7 +35,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:10px;p
 <div id="groupRow"><button class="arrow" onclick="document.getElementById('groups').scrollBy({left:-350,behavior:'smooth'})">◀</button><div id="groups"></div><button class="arrow" onclick="document.getElementById('groups').scrollBy({left:350,behavior:'smooth'})">▶</button></div>
 <main><section id="left"><div id="screen">
 <video id="v" controls playsinline autoplay muted loop src="https://raw.githubusercontent.com/canahmetdogan-rgb/Tv/main/info.mp4"></video>
-<div id="radioImg"></div></div>
+<div id="radioImg"><img src="https://i.imgur.com/qXVln0D.jpeg"><div id="eq"></div></div></div>
 <div id="controls"><button id="btnPlay" onclick="togglePlay()">⏸</button><button onclick="stopRadio()">⏹ Stop</button><span>🔊</span>
 <input type="range" min="0" max="100" value="100" oninput="setVol(this.value)"></div>
 <div id="now">Liste yükleniyor...</div><ul id="depg" style="margin:0;padding-left:18px;font-size:14px;color:#d1d5db"></ul></section><section id="list"></section></main>
@@ -48,7 +50,7 @@ function $(id){return document.getElementById(id)}
 function up(s){return (s||"").toUpperCase().split("İ").join("I").split("ı").join("I")}
 function prox(u){return u.indexOf("http://")==0?PROXY+encodeURIComponent(u):u}
 var bars="";for(var i=0;i<36;i++){bars+='<i style="animation-duration:'+(0.4+((i*37)%50)/60)+'s;animation-delay:-'+((i%9)*0.09)+'s"></i>'}
-$("radioImg").innerHTML=bars;
+$("eq").innerHTML=bars;
 function attr(l,k){var m=l.match(new RegExp(k+'="([^"]*)"'));return m?m[1]:""}
 function getCat(line,g){var G=up(g);
  if(/radio\s*=\s*"(true|1)"/i.test(line))return "RADYO";
@@ -103,27 +105,24 @@ function loadEpg(url){
    while((d=reDn.exec(m[2])))epgByName[normName(d[1])]=id}
   var rePr=/<programme\s+([^>]*)>([\s\S]*?)<\/programme>/g;
   while((m=rePr.exec(xml))){
-   var a=m[1];
-   var st=parseDate(attr(a,"start")),sp=parseDate(attr(a,"stop"));
+   var st=parseDate(attr(m[1],"start")),sp=parseDate(attr(m[1],"stop"));
    if(sp.getTime()<now||st.getTime()>limit)continue;
-   var ch=attr(a,"channel").toLowerCase();
+   var ch=attr(m[1],"channel").toLowerCase();
    var t=m[2].match(/<title[^>]*>([\s\S]*?)<\/title>/);
-   var title=t?t[1].replace(/<!\[CDATA\[|\]\]>/g,"").trim():"";
    if(!epg[ch])epg[ch]=[];
-   epg[ch].push({title:title,start:st,stop:sp})}
+   epg[ch].push({title:t?t[1].replace(/<!\[CDATA\[|\]\]>/g,"").trim():"",start:st,stop:sp})}
   for(var k in epgByName)epgByName[k]=epg[epgByName[k]]||[];
   draw();if(cur)showEpg(cur);
  }).catch(function(){})}
-function showEpg(ch){var list=[],l=epgFor(ch),n=new Date();
+function showEpg(ch){var list=[],l=epgFor(ch),n=new Date(),h="";
  for(var i=0;i<l.length&&list.length<2;i++)if(l[i].stop>n)list.push(l[i]);
- var h="";
  for(var i=0;i<list.length;i++){var p=list[i];
   h+='<li><b style="color:#fbbf24">'+(i==0?"▶ Şimdi":"⏭ Sonra")+" "+
    ("0"+p.start.getHours()).slice(-2)+":"+("0"+p.start.getMinutes()).slice(-2)+"</b> "+p.title+"</li>"}
  $("depg").innerHTML=h}
 function setCat(c){cat=c;group="HEPSİ";$("depg").innerHTML="";
  $("q").style.display=(c=="FİLM"||c=="DİZİ")?"block":"none";
- if(c=="RADYO"){stopMain();$("v").style.display="none";$("radioImg").style.display="flex";$("controls").style.display="flex";$("now").textContent="📻 Radyo seç, çalsın"}
+ if(c=="RADYO"){stopMain();$("v").style.display="none";$("radioImg").style.display="block";$("controls").style.display="flex";$("now").textContent="📻 Radyo seç, çalsın"}
  else{$("radioImg").style.display="none";$("v").style.display="block";$("controls").style.display="none";playInfo()}
  drawCats();drawGroups();draw()}
 function drawCats(){var h="";
@@ -159,7 +158,7 @@ function stopRadio(){stopMain();$("btnPlay").textContent="▶";$("now").textCont
 function setVol(x){$("v").volume=x/100;$("v").muted=(x==0)}
 function play(i){cur=all[i];var v=$("v"),u=cur.url,low=u.toLowerCase().split("?")[0];
  v.muted=false;v.loop=false;
- if(cur.cat=="RADYO"){$("v").style.display="none";$("radioImg").style.display="flex";$("controls").style.display="flex"}
+ if(cur.cat=="RADYO"){$("v").style.display="none";$("radioImg").style.display="block";$("controls").style.display="flex"}
  else{$("radioImg").style.display="none";$("v").style.display="block";$("controls").style.display="none"}
  $("btnPlay").textContent="⏸";
  $("now").textContent=(cur.cat=="RADYO"?"📻 ":"")+cur.name+" | "+cur.group;showEpg(cur);
