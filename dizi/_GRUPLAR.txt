@@ -525,7 +525,7 @@ Toplam dizi: 2079 (min 5 bolum)
   15 | e/exatlonturkiye.m3u | Exatlon Türkiye
   16 | e/exit.m3u | Exit
   12 | e/expats.m3u | Expats
-  67 | e/explained.m3u | Explained
+  66 | e/explained.m3u | Explained
   20 | e/extracurricular.m3u | Extracurricular
    8 | e/eyesofwakanda.m3u | Eyes of Wakanda
   71 | e/ezel.m3u | Ezel
@@ -732,7 +732,7 @@ Toplam dizi: 2079 (min 5 bolum)
    5 | h/houndshill.m3u | Hounds Hill
   16 | h/houseofguinness.m3u | House of Guinness
   16 | h/houseofninjas.m3u | House of Ninjas
-  53 | h/houseofthedragon.m3u | House of the Dragon
+  52 | h/houseofthedragon.m3u | House of the Dragon
   10 | h/houseoftheowl.m3u | House of the Owl
   57 | h/howimetyourfather.m3u | How I Met Your Father
  414 | h/howimetyourmother.m3u | How I Met Your Mother
@@ -1107,7 +1107,7 @@ Toplam dizi: 2079 (min 5 bolum)
    6 | n/neymarkusursuzkaos.m3u | Neymar: Kusursuz Kaos
   12 | n/nightonearth.m3u | Night on Earth
   16 | n/nightshiftforcuties.m3u | Night Shift for Cuties
-  17 | n/nightsky.m3u | Night Sky
+  16 | n/nightsky.m3u | Night Sky
    8 | n/nightstalkerbirserikatiliyakalamak.m3u | Night Stalker: Bir Seri Katili Yakalamak
   11 | n/ninebodiesinamexicanmorgue.m3u | Nine Bodies in a Mexican Morgue
    9 | n/nineperfectstrangers.m3u | Nine Perfect Strangers
